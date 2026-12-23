@@ -4,6 +4,13 @@ extends CanvasLayer
 
 signal pause_pressed
 
+## Arena rows covered by the HUD. It fades while the player is up there.
+const COVERED_HEIGHT := 36.0
+const FADED := 0.3
+
+var _player: Player
+
+@onready var _arena: Control = $Arena
 @onready var _health_bar: Control = %HealthBar
 @onready var _weapon: Label = %Weapon
 @onready var _time: Label = %Time
@@ -14,7 +21,13 @@ func _ready() -> void:
 	%PauseButton.pressed.connect(pause_pressed.emit)
 
 
+func _process(delta: float) -> void:
+	var covering := _player != null and _player.position.y < COVERED_HEIGHT
+	_arena.modulate.a = move_toward(_arena.modulate.a, FADED if covering else 1.0, 5.0 * delta)
+
+
 func track(player: Player) -> void:
+	_player = player
 	player.health_changed.connect(_health_bar.set_health)
 	player.gun.ammo_changed.connect(func(_ammo: int) -> void: _show_gun(player.gun))
 	_show_gun(player.gun)
