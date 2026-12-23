@@ -22,6 +22,7 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | Move | Left joystick | Left stick or D-pad | `WASD` |
 | Aim and fire | Right joystick | Right stick | Hold left mouse button |
 | Pause | Button in the corner | Start | `Esc` or `P` |
+| Switch 60/120 Hz (in menus) | Tap the rate | Y | `H` |
 
 ## Development
 

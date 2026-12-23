@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	_mercy = maxf(_mercy - delta, 0.0)
-	_body.visible = _mercy == 0.0 or Engine.get_physics_frames() % 8 < 5
+	_body.visible = _mercy == 0.0 or fmod(_mercy, 0.13) < 0.08
 
 	gun.update(_aim_direction(), delta)
 

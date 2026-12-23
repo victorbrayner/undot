@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://ui/menu.tscn" id="21"]
 [ext_resource type="Script" path="res://effects/shake_camera.gd" id="22"]
+[ext_resource type="PackedScene" path="res://ui/fps_counter.tscn" id="23"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -57,3 +58,5 @@ position = Vector2(160, 90)
 [node name="Hud" parent="." instance=ExtResource("20")]
 
 [node name="Menu" parent="." instance=ExtResource("21")]
+
+[node name="FpsCounter" parent="." instance=ExtResource("23")]

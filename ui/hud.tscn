@@ -24,18 +24,18 @@ theme = ExtResource("2")
 [node name="HealthBar" type="Control" parent="Arena"]
 unique_name_in_owner = true
 offset_left = 10.0
-offset_top = 10.0
+offset_top = 13.0
 offset_right = 72.0
-offset_bottom = 16.0
+offset_bottom = 19.0
 mouse_filter = 2
 script = ExtResource("3")
 
 [node name="Weapon" type="Label" parent="Arena"]
 unique_name_in_owner = true
 offset_left = 10.0
-offset_top = 18.0
+offset_top = 21.0
 offset_right = 130.0
-offset_bottom = 27.0
+offset_bottom = 30.0
 
 [node name="Time" type="Label" parent="Arena"]
 unique_name_in_owner = true
