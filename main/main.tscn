@@ -17,6 +17,8 @@
 [ext_resource type="Resource" path="res://weapons/types/flamethrower.tres" id="15"]
 [ext_resource type="Resource" path="res://weapons/types/rifle.tres" id="16"]
 [ext_resource type="Resource" path="res://weapons/types/launcher.tres" id="17"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://ui/menu.tscn" id="21"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -49,3 +51,7 @@ target = NodePath("../Player")
 position = Vector2(160, 90)
 
 [node name="TouchControls" parent="." instance=ExtResource("4")]
+
+[node name="Hud" parent="." instance=ExtResource("20")]
+
+[node name="Menu" parent="." instance=ExtResource("21")]

@@ -21,6 +21,17 @@ func _run() -> void:
 	var spawner: Node = main.get_node("Spawner")
 	await _ticks(5)
 
+	# The title holds the game until something is pressed.
+	_check(paused, "the title screen pauses the game")
+	await _ticks(60)
+	await _press("confirm")
+	_check(not paused, "confirming starts the run")
+	await _press("pause")
+	_check(paused, "the pause button pauses")
+	await _ticks(60)
+	await _press("confirm")
+	_check(not paused, "confirming resumes")
+
 	# Zombies walk in and reach an idle player.
 	spawner.spawn(spawner.types[0])
 	var enemy: Node2D = main.get_node("Enemies").get_child(0)
@@ -60,6 +71,16 @@ func _run() -> void:
 	await _ticks(5)
 	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
 
+	# Dying ends the run.
+	HighScore.path = "user://smoke_test.cfg"
+	player.health = 1.0
+	player._mercy = 0.0
+	player.take_damage(10.0)
+	await _ticks(100)
+	_check(main.get_node("Menu").visible, "dying opens the game over screen")
+	_check(HighScore.best() == main.score, "a record score is saved")
+	DirAccess.remove_absolute(HighScore.path)
+
 	print("FAILED" if _failures else "OK")
 	quit(1 if _failures else 0)
 
@@ -67,6 +88,15 @@ func _run() -> void:
 func _ticks(count: int) -> void:
 	for i in count:
 		await physics_frame
+
+
+func _press(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _ticks(2)
 
 
 func _aim(direction: Vector2) -> void:
