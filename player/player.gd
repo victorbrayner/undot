@@ -5,17 +5,49 @@ extends CharacterBody2D
 
 ## Emitted for each new bullet. Whoever listens decides where it lives in the tree.
 signal fired(bullet: Bullet)
+signal health_changed(health: float, max_health: float)
+signal died
 
 const BULLET_SCENE := preload("res://weapons/bullet.tscn")
 const MOVE_DEADZONE := 0.15
 const AIM_DEADZONE := 0.25
 
+@export var radius := 6.0
 @export var speed := 70.0
+@export var max_health := 100.0
+## Seconds of invulnerability after being hit, so a crowd cannot kill in one frame.
+@export var mercy_time := 0.45
 @export var fire_interval := 0.1
 @export var muzzle_distance := 7.0
 
+var health := max_health
+
+var _mercy := 0.0
 var _cooldown := 0.0
 var _mouse_firing := false
+
+
+@onready var _body: PixelDisc = $Body
+
+
+func _ready() -> void:
+	health = max_health
+
+
+func is_alive() -> bool:
+	return health > 0.0
+
+
+func take_damage(amount: float) -> void:
+	if not is_alive() or _mercy > 0.0:
+		return
+	health = maxf(health - amount, 0.0)
+	_mercy = mercy_time
+	health_changed.emit(health, max_health)
+	if not is_alive():
+		hide()
+		set_physics_process(false)
+		died.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -29,6 +61,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down", MOVE_DEADZONE) * speed
 	move_and_slide()
+
+	_mercy = maxf(_mercy - delta, 0.0)
+	_body.visible = _mercy == 0.0 or Engine.get_physics_frames() % 8 < 5
 
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	var direction := _aim_direction()

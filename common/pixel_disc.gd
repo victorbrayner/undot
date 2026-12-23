@@ -1,7 +1,8 @@
 @tool
 class_name PixelDisc
 extends Node2D
-## Pixel-art circle built from horizontal 1px rows, so it stays crisp at 320x180.
+## Pixel-art circle: shadow, outline, two tones and a few specks of dirt.
+## Discs that look the same share one texture, so crowds stay cheap to draw.
 
 const OUTLINE := Color("141617")
 const DROP_SHADOW := Color(0, 0, 0, 0.25)
@@ -19,15 +20,38 @@ const DROP_SHADOW := Color(0, 0, 0, 0.25)
 		shade = value
 		queue_redraw()
 
+static var _textures := {}
+
 
 func _draw() -> void:
-	_disc(Vector2i(1, 2), radius + 1, DROP_SHADOW)
-	_disc(Vector2i.ZERO, radius + 1, OUTLINE)
-	_disc(Vector2i.ZERO, radius, shade)
-	_disc(Vector2i(-1, -1), radius - 1, color)
+	var texture := _texture()
+	draw_texture(texture, -Vector2(texture.get_size() / 2).floor())
 
 
-func _disc(center: Vector2i, r: int, fill: Color) -> void:
+func _texture() -> ImageTexture:
+	var key := [radius, color, shade]
+	if not _textures.has(key):
+		_textures[key] = ImageTexture.create_from_image(_bake())
+	return _textures[key]
+
+
+func _bake() -> Image:
+	var center := Vector2i.ONE * (radius + 3)
+	var image := Image.create_empty(center.x * 2 + 1, center.y * 2 + 1, false, Image.FORMAT_RGBA8)
+	fill_disc(image, center + Vector2i(1, 2), radius + 1, DROP_SHADOW)
+	fill_disc(image, center, radius + 1, OUTLINE)
+	fill_disc(image, center, radius, shade)
+	fill_disc(image, center - Vector2i.ONE, radius - 1, color)
+	var random := RandomNumberGenerator.new()
+	random.seed = radius
+	for i in radius * radius / 3:
+		var speck := Vector2.from_angle(random.randf() * TAU) * random.randf() * (radius - 1)
+		image.set_pixelv(center + Vector2i(speck), shade)
+	return image
+
+
+## Fills a circle made of horizontal 1px rows, replacing whatever was there.
+static func fill_disc(image: Image, center: Vector2i, r: int, fill: Color) -> void:
 	for y in range(-r, r + 1):
 		var half := int(sqrt((r + 0.4) * (r + 0.4) - y * y))
-		draw_rect(Rect2(center.x - half, center.y + y, half * 2 + 1, 1), fill)
+		image.fill_rect(Rect2i(center.x - half, center.y + y, half * 2 + 1, 1), fill)
