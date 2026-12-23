@@ -1,4 +1,4 @@
-"""Draws the pickup icons and the font as PNG files. Needs only the Python standard library.
+"""Draws the pickup icons, the font and the app icon as PNG files. Needs only the Python standard library.
 
 Usage: python tools/build_art.py
 """
@@ -129,6 +129,28 @@ def render_font() -> list[list[bytes]]:
     return pixels
 
 
+def render_app_icon(size: int = 32, zoom: int = 16) -> list[list[bytes]]:
+    """The lone dot surrounded by the undead, on one of the arena colors."""
+    grid = [[rgba("2e3d44")] * size for _ in range(size)]
+
+    def disc(cx: int, cy: int, radius: int, color: str) -> None:
+        for y in range(max(0, cy - radius), min(size, cy + radius + 1)):
+            half = int(((radius + 0.4) ** 2 - (y - cy) ** 2) ** 0.5)
+            for x in range(max(0, cx - half), min(size, cx + half + 1)):
+                grid[y][x] = rgba(color)
+
+    for x, y, radius, color, shade in (
+        (3, 4, 6, "7d9465", "57694a"), (28, 2, 4, "b5a262", "857644"),
+        (30, 27, 8, "7f6a8a", "594a63"), (3, 28, 5, "9c5d51", "6f4038"),
+        (15, 16, 7, "86b4c2", "5a8390"),
+    ):
+        disc(x + 1, y + 2, radius + 1, "26333a")
+        disc(x, y, radius + 1, OUTLINE)
+        disc(x, y, radius, shade)
+        disc(x - 1, y - 1, radius - 1, color)
+    return [[pixel for pixel in row for _ in range(zoom)] for row in grid for _ in range(zoom)]
+
+
 def write_png(path: Path, pixels: list[list[bytes]]) -> None:
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -146,3 +168,4 @@ if __name__ == "__main__":
         folder = "pickups" if name == "medkit" else "weapons/icons"
         write_png(ROOT / folder / f"{name}.png", render(art))
     write_png(ROOT / "ui/font.png", render_font())
+    write_png(ROOT / "icon.png", render_app_icon())
