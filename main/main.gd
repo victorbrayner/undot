@@ -35,6 +35,8 @@ func _ready() -> void:
 	_spawner.spawned.connect(_on_enemy_spawned)
 	_spawner.horde_started.connect(Sfx.play.bind(&"horde"))
 	_pickup_spawner.spawned.connect(_pickups.add_child)
+	if OS.has_feature("web"):
+		JavaScriptBridge.pwa_update_available.connect(_on_web_update)
 	_hud.track(_player)
 	_hud.pause_pressed.connect(_pause)
 	_menu.confirmed.connect(_on_menu_confirmed)
@@ -139,6 +141,12 @@ func _on_player_died() -> void:
 	var record := "NEW BEST!" if HighScore.submit(score) else _best_line()
 	var time := Hud.format_time(_spawner.elapsed)
 	_menu.open("GAME OVER", "SCORE %d\nTIME %s\n%s" % [score, time, record], "PRESS TO PLAY AGAIN")
+
+
+## Installed web versions run from a cache. Reload into the new one, but never mid-run.
+func _on_web_update() -> void:
+	if _state == State.TITLE:
+		JavaScriptBridge.pwa_update()
 
 
 func _best_line() -> String:
