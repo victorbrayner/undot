@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
 [ext_resource type="Script" path="res://ui/health_bar.gd" id="3"]
-[ext_resource type="Script" path="res://ui/pause_icon.gd" id="4"]
+[ext_resource type="Script" path="res://ui/pause_button.gd" id="4"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -55,11 +55,11 @@ offset_bottom = 17.0
 text = "0"
 horizontal_alignment = 2
 
-[node name="PauseButton" type="Button" parent="Arena"]
+[node name="PauseButton" type="Control" parent="Arena"]
 unique_name_in_owner = true
-offset_left = 290.0
-offset_right = 320.0
-offset_bottom = 26.0
-focus_mode = 0
-flat = true
+offset_left = 280.0
+offset_top = -20.0
+offset_right = 350.0
+offset_bottom = 34.0
+mouse_filter = 2
 script = ExtResource("4")
