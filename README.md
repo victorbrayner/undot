@@ -8,7 +8,7 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 
 ## Controls
 
-| Action | Touch | Desktop |
-|---|---|---|
-| Move | Left joystick | `WASD` |
-| Aim and fire | Right joystick | Hold left mouse button |
+| Action | Touch | Gamepad | Keyboard and mouse |
+|---|---|---|---|
+| Move | Left joystick | Left stick or D-pad | `WASD` |
+| Aim and fire | Right joystick | Right stick | Hold left mouse button |
