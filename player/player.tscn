@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://common/pixel_disc.gd" id="2"]
+[ext_resource type="Script" path="res://weapons/gun.gd" id="3"]
+[ext_resource type="Resource" path="res://weapons/types/pistol.tres" id="4"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 6.0
@@ -20,3 +22,7 @@ shade = Color(0.352941, 0.513726, 0.564706, 1)
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="Gun" type="Node2D" parent="."]
+script = ExtResource("3")
+default_weapon = ExtResource("4")

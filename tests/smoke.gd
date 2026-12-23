@@ -40,6 +40,26 @@ func _run() -> void:
 	player.take_damage(10.0)
 	_check(player.health == player.max_health - 10.0, "mercy time blocks back-to-back hits")
 
+	# Every weapon fires, runs dry and falls back to the pistol.
+	player.max_health = 1e9
+	player.health = 1e9
+	var pistol: Resource = player.gun.weapon
+	for weapon: Resource in main.get_node("PickupSpawner").weapons:
+		player.gun.equip(weapon)
+		_aim(Vector2.RIGHT)
+		await _ticks(int(weapon.interval * (weapon.ammo + 2) * 60.0) + 5)
+		_aim(Vector2.ZERO)
+		_check(player.gun.weapon == pistol, "%s runs out of ammo" % weapon.display_name)
+
+	# Walking over a pickup equips it.
+	var pickups: Node = main.get_node("Pickups")
+	for old in pickups.get_children():
+		old.free()
+	main.get_node("PickupSpawner").drop(main.get_node("PickupSpawner").weapons[0])
+	player.position = pickups.get_child(0).position
+	await _ticks(5)
+	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
+
 	print("FAILED" if _failures else "OK")
 	quit(1 if _failures else 0)
 
