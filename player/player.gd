@@ -1,12 +1,14 @@
 class_name Player
 extends CharacterBody2D
-## Movement and continuous fire. Touch aims with the right joystick;
-## on desktop, holding the left mouse button aims at the cursor.
+## Movement and continuous fire. Virtual joysticks and gamepad sticks share the
+## same input actions; holding the left mouse button aims at the cursor.
 
 ## Emitted for each new bullet. Whoever listens decides where it lives in the tree.
 signal fired(bullet: Bullet)
 
 const BULLET_SCENE := preload("res://weapons/bullet.tscn")
+const MOVE_DEADZONE := 0.15
+const AIM_DEADZONE := 0.25
 
 @export var speed := 70.0
 @export var fire_interval := 0.1
@@ -25,7 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * speed
+	velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down", MOVE_DEADZONE) * speed
 	move_and_slide()
 
 	_cooldown = maxf(_cooldown - delta, 0.0)
@@ -37,7 +39,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _aim_direction() -> Vector2:
-	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", AIM_DEADZONE)
 	if stick != Vector2.ZERO:
 		return stick.normalized()
 	_mouse_firing = _mouse_firing and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
