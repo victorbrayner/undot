@@ -9,7 +9,7 @@ Undot is a top-down twin-stick survival shooter built with Godot. You're a lone 
 | Stable (`main`) | https://victorbrayner.github.io/undot/ |
 | Testing (`develop`) | https://victorbrayner.github.io/undot/test/ |
 
-On an iPhone, open the link in Safari and use Share > Add to Home Screen to play full screen. No app store involved.
+Safari on iPhone has no full screen button for web pages. Instead, open the link in Safari and use Share > Add to Home Screen to play full screen. No app store involved.
 
 ## Running
 
@@ -23,6 +23,7 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | Aim and fire | Right joystick | Right stick | Hold left mouse button |
 | Pause | Button in the corner | Start | `Esc` or `P` |
 | Switch 60/120 Hz (in menus) | Tap the rate | Y | `H` |
+| Full screen | Tap the option (in menus) | | `F` |
 
 ## Development
 
