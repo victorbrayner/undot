@@ -5,7 +5,7 @@ extends CanvasLayer
 signal pause_pressed
 
 ## Arena rows covered by the HUD. It fades while the player is up there.
-const COVERED_HEIGHT := 36.0
+const COVERED_HEIGHT := 38.0
 const FADED := 0.3
 
 var _player: Player

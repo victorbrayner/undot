@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/rate_selector.gd" id="3"]
 
 [node name="Menu" type="CanvasLayer"]
 process_mode = 3
@@ -49,4 +50,41 @@ offset_top = 136.0
 offset_right = 320.0
 offset_bottom = 145.0
 theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+horizontal_alignment = 1
+
+[node name="RateSelector" type="Control" parent="Lines"]
+unique_name_in_owner = true
+offset_left = 100.0
+offset_top = 146.0
+offset_right = 220.0
+offset_bottom = 174.0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Rate60" type="Label" parent="Lines/RateSelector"]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 5.0
+offset_right = 54.0
+offset_bottom = 14.0
+text = "60 HZ"
+horizontal_alignment = 2
+
+[node name="Rate120" type="Label" parent="Lines/RateSelector"]
+unique_name_in_owner = true
+offset_left = 66.0
+offset_top = 5.0
+offset_right = 120.0
+offset_bottom = 14.0
+text = "120 HZ"
+horizontal_alignment = 0
+
+[node name="Hint" type="Label" parent="Lines/RateSelector"]
+unique_name_in_owner = true
+offset_left = -40.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 25.0
+theme_override_colors/font_color = Color(0.42, 0.416, 0.392, 1)
+text = "H OR Y BUTTON TO SWITCH"
 horizontal_alignment = 1

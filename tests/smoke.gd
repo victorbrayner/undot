@@ -10,6 +10,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The checks below count ticks, so ignore any rate saved on this machine.
+	var settings: Node = root.get_node("Settings")
+	settings.tick_rate = 60
 	var scene: PackedScene = load("res://main/main.tscn")
 	if scene == null:
 		print("FAILED: main scene does not load")
@@ -70,6 +73,25 @@ func _run() -> void:
 	player.position = pickups.get_child(0).position
 	await _ticks(5)
 	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
+
+	# Both rates run the game at the same speed. Uses the pistol, away from pickups.
+	for rate: int in [60, 120]:
+		settings.tick_rate = rate
+		player.gun.equip(pistol)
+		player.position = Vector2(60, 90)
+		var shots := [0]
+		var count := func(_weapon: Resource) -> void: shots[0] += 1
+		player.gun.shot.connect(count)
+		_aim(Vector2.RIGHT)
+		Input.action_press("move_right")
+		await _ticks(rate)
+		Input.action_release("move_right")
+		_aim(Vector2.ZERO)
+		player.gun.shot.disconnect(count)
+		var walked: float = player.position.x - 60.0
+		_check(absf(walked - player.speed) < 3.0, "walks %.0f px in 1 s at %d Hz" % [walked, rate])
+		_check(absi(shots[0] - 7) <= 1, "fires %d shots in 1 s at %d Hz" % [shots[0], rate])
+	settings.tick_rate = 60
 
 	# Dying ends the run.
 	HighScore.path = "user://smoke_test.cfg"
