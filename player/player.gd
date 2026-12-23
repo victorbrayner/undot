@@ -4,6 +4,7 @@ extends CharacterBody2D
 ## same input actions; holding the left mouse button aims at the cursor.
 
 signal health_changed(health: float, max_health: float)
+signal hurt
 signal died
 signal picked_up
 
@@ -39,6 +40,7 @@ func take_damage(amount: float) -> void:
 	health = maxf(health - amount, 0.0)
 	_mercy = mercy_time
 	health_changed.emit(health, max_health)
+	hurt.emit()
 	if not is_alive():
 		hide()
 		set_physics_process(false)

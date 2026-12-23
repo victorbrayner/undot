@@ -3,6 +3,7 @@ extends Node
 ## Endless, ever faster stream of zombies, with a burst of them every so often.
 
 signal spawned(enemy: Enemy)
+signal horde_started
 
 const ENEMY_SCENE := preload("res://enemies/enemy.tscn")
 ## Zombies start hidden under the arena border and walk in.
@@ -13,10 +14,10 @@ const SAFE_DISTANCE := 70.0
 @export var target: Player
 ## Keeps the crowd within what a phone can simulate.
 @export var max_alive := 110
-@export var first_interval := 1.3
-@export var last_interval := 0.22
+@export var first_interval := 0.65
+@export var last_interval := 0.14
 ## Seconds until spawning reaches its fastest.
-@export var ramp_time := 240.0
+@export var ramp_time := 210.0
 @export var horde_every := 40.0
 
 var elapsed := 0.0
@@ -38,6 +39,7 @@ func _physics_process(delta: float) -> void:
 	_until_horde -= delta
 	if _until_horde <= 0.0:
 		_until_horde += horde_every
+		horde_started.emit()
 		for i in 10 + int(elapsed / 20.0):
 			spawn(_pick_type())
 
