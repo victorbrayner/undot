@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponType" format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_type.gd" id="1"]
+[ext_resource type="Texture2D" path="res://weapons/icons/launcher.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "LAUNCHER"
+icon = ExtResource("2")
+ammo = 16
+interval = 0.7
+pellets = 1
+spread = 3.0
+speed = 170.0
+lifetime = 1.0
+damage = 4.0
+knockback = 40.0
+pierce = 0
+hit_radius = 2.0
+explosion_radius = 30.0
+colors = Array[Color]([Color(0.435, 0.49, 0.341, 1)])
+length = 4.0
+thickness = 3.0
+is_flame = false
+sound = &"launcher"
+shake = 1.2

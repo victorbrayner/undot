@@ -4,6 +4,23 @@
 [ext_resource type="Script" path="res://arena/arena.gd" id="2"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="4"]
+[ext_resource type="Script" path="res://enemies/spawner.gd" id="5"]
+[ext_resource type="Script" path="res://enemies/enemy_type.gd" id="6"]
+[ext_resource type="Resource" path="res://enemies/types/common.tres" id="7"]
+[ext_resource type="Resource" path="res://enemies/types/runner.tres" id="8"]
+[ext_resource type="Resource" path="res://enemies/types/brute.tres" id="9"]
+[ext_resource type="Resource" path="res://enemies/types/giant.tres" id="10"]
+[ext_resource type="Script" path="res://pickups/pickup_spawner.gd" id="11"]
+[ext_resource type="Script" path="res://weapons/weapon_type.gd" id="12"]
+[ext_resource type="Resource" path="res://weapons/types/smg.tres" id="13"]
+[ext_resource type="Resource" path="res://weapons/types/shotgun.tres" id="14"]
+[ext_resource type="Resource" path="res://weapons/types/flamethrower.tres" id="15"]
+[ext_resource type="Resource" path="res://weapons/types/rifle.tres" id="16"]
+[ext_resource type="Resource" path="res://weapons/types/launcher.tres" id="17"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://ui/menu.tscn" id="21"]
+[ext_resource type="Script" path="res://effects/shake_camera.gd" id="22"]
+[ext_resource type="PackedScene" path="res://ui/fps_counter.tscn" id="23"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -11,12 +28,35 @@ script = ExtResource("1")
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("2")
 
+[node name="Pickups" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
 [node name="Projectiles" type="Node2D" parent="."]
+
+[node name="Effects" type="Node2D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("3")]
 position = Vector2(160, 90)
 
+[node name="Spawner" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("5")
+types = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+target = NodePath("../Player")
+
+[node name="PickupSpawner" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("11")
+weapons = Array[ExtResource("12")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")])
+target = NodePath("../Player")
+
 [node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("22")
 position = Vector2(160, 90)
 
 [node name="TouchControls" parent="." instance=ExtResource("4")]
+
+[node name="Hud" parent="." instance=ExtResource("20")]
+
+[node name="Menu" parent="." instance=ExtResource("21")]
+
+[node name="FpsCounter" parent="." instance=ExtResource("23")]

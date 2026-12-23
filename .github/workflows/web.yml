@@ -1,0 +1,99 @@
+name: Web
+
+# main goes to the site root and develop to /test/. A Pages deploy replaces the whole
+# site, so every run builds both branches.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Cache Godot and its web template
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Download Godot and its web template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          editor="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          mkdir -p /tmp/godot ~/godot-cache/templates
+          cd /tmp/godot
+          curl -fsSLO "$base/$editor.zip" -O "$base/$templates" -O "$base/SHA512-SUMS.txt"
+          sha512sum --check --ignore-missing SHA512-SUMS.txt
+          unzip -q "$editor.zip" && mv "$editor" ~/godot-cache/godot
+          unzip -qj "$templates" templates/web_nothreads_release.zip templates/version.txt \
+            -d ~/godot-cache/templates
+
+      - name: Install Godot
+        run: |
+          sudo ln -s ~/godot-cache/godot /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates
+          ln -s ~/godot-cache/templates ~/.local/share/godot/export_templates/"${GODOT_VERSION}.stable"
+
+      - name: Test
+        run: |
+          godot --headless --import
+          timeout 120 godot --headless --fixed-fps 60 --quit-after 9000 \
+            -s res://tests/smoke.gd | tee /tmp/smoke.log
+          grep -qx OK /tmp/smoke.log
+
+      - name: Build
+        run: |
+          build() { # ref, destination
+            src="/tmp/src/${2/./root}"
+            git worktree add --detach "$src" "$1"
+            if [ ! -f "$src/export_presets.cfg" ]; then
+              echo "$1 has no web build yet"
+              return
+            fi
+            mkdir -p "$GITHUB_WORKSPACE/build/site/$2"
+            godot --headless --path "$src" --import
+            godot --headless --path "$src" --export-release Web \
+              "$GITHUB_WORKSPACE/build/site/$2/index.html"
+            test -f "$GITHUB_WORKSPACE/build/site/$2/index.wasm"
+          }
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            build HEAD test
+          else
+            build origin/main .
+            build origin/develop test
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

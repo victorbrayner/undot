@@ -1,0 +1,134 @@
+extends SceneTree
+## Headless smoke test. Run it with:
+##   godot --headless --fixed-fps 60 --quit-after 5000 --path . -s res://tests/smoke.gd
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	# The checks below count ticks, so ignore any rate saved on this machine.
+	var settings: Node = root.get_node("Settings")
+	settings.tick_rate = 60
+	var scene: PackedScene = load("res://main/main.tscn")
+	if scene == null:
+		print("FAILED: main scene does not load")
+		quit(1)
+		return
+	var main: Node = scene.instantiate()
+	root.add_child(main)
+	var player: Node2D = main.get_node("Player")
+	var spawner: Node = main.get_node("Spawner")
+	await _ticks(5)
+
+	# The title holds the game until something is pressed.
+	_check(paused, "the title screen pauses the game")
+	await _ticks(60)
+	await _press("confirm")
+	_check(not paused, "confirming starts the run")
+	await _press("pause")
+	_check(paused, "the pause button pauses")
+	await _ticks(60)
+	await _press("confirm")
+	_check(not paused, "confirming resumes")
+
+	# Zombies walk in and reach an idle player.
+	spawner.spawn(spawner.types[0])
+	var enemy: Node2D = main.get_node("Enemies").get_child(0)
+	var before := enemy.position.distance_to(player.position)
+	await _ticks(60)
+	_check(enemy.position.distance_to(player.position) < before - 20.0, "zombies chase the player")
+	_check(player.health == player.max_health, "zombies do not hurt from a distance")
+
+	# Shooting kills and scores.
+	_aim(player.position.direction_to(enemy.position))
+	await _ticks(120)
+	_aim(Vector2.ZERO)
+	_check(main.score >= 10, "shooting a zombie scores")
+
+	# Being touched hurts, with a pause between hits.
+	player.take_damage(10.0)
+	player.take_damage(10.0)
+	_check(player.health == player.max_health - 10.0, "mercy time blocks back-to-back hits")
+
+	# Every weapon fires, runs dry and falls back to the pistol.
+	player.max_health = 1e9
+	player.health = 1e9
+	var pistol: Resource = player.gun.weapon
+	for weapon: Resource in main.get_node("PickupSpawner").weapons:
+		player.gun.equip(weapon)
+		_aim(Vector2.RIGHT)
+		await _ticks(int(weapon.interval * (weapon.ammo + 2) * 60.0) + 5)
+		_aim(Vector2.ZERO)
+		_check(player.gun.weapon == pistol, "%s runs out of ammo" % weapon.display_name)
+
+	# Walking over a pickup equips it.
+	var pickups: Node = main.get_node("Pickups")
+	for old in pickups.get_children():
+		old.free()
+	main.get_node("PickupSpawner").drop(main.get_node("PickupSpawner").weapons[0])
+	player.position = pickups.get_child(0).position
+	await _ticks(5)
+	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
+
+	# Both rates run the game at the same speed. Uses the pistol, away from pickups.
+	for rate: int in [60, 120]:
+		settings.tick_rate = rate
+		player.gun.equip(pistol)
+		player.position = Vector2(60, 90)
+		var shots := [0]
+		var count := func(_weapon: Resource) -> void: shots[0] += 1
+		player.gun.shot.connect(count)
+		_aim(Vector2.RIGHT)
+		Input.action_press("move_right")
+		await _ticks(rate)
+		Input.action_release("move_right")
+		_aim(Vector2.ZERO)
+		player.gun.shot.disconnect(count)
+		var walked: float = player.position.x - 60.0
+		_check(absf(walked - player.speed) < 3.0, "walks %.0f px in 1 s at %d Hz" % [walked, rate])
+		_check(absi(shots[0] - 7) <= 1, "fires %d shots in 1 s at %d Hz" % [shots[0], rate])
+	settings.tick_rate = 60
+
+	# Dying ends the run.
+	HighScore.path = "user://smoke_test.cfg"
+	player.health = 1.0
+	player._mercy = 0.0
+	player.take_damage(10.0)
+	await _ticks(100)
+	_check(main.get_node("Menu").visible, "dying opens the game over screen")
+	_check(HighScore.best() == main.score, "a record score is saved")
+	DirAccess.remove_absolute(HighScore.path)
+
+	print("FAILED" if _failures else "OK")
+	quit(1 if _failures else 0)
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func _press(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _ticks(2)
+
+
+func _aim(direction: Vector2) -> void:
+	Input.action_press("aim_right", maxf(direction.x, 0.0))
+	Input.action_press("aim_left", maxf(-direction.x, 0.0))
+	Input.action_press("aim_down", maxf(direction.y, 0.0))
+	Input.action_press("aim_up", maxf(-direction.y, 0.0))
+
+
+func _check(passed: bool, what: String) -> void:
+	print("%s %s" % ["ok  " if passed else "FAIL", what])
+	if not passed:
+		_failures += 1
