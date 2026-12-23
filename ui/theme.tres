@@ -2,6 +2,52 @@
 
 [ext_resource type="FontFile" path="res://ui/font.png" id="1"]
 
+[sub_resource type="StyleBoxFlat" id="ring"]
+bg_color = Color(1, 1, 1, 0.03)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.27)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+corner_detail = 16
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="ring_pressed"]
+bg_color = Color(1, 1, 1, 0.05)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.45)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+corner_detail = 16
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tip"]
+bg_color = Color(1, 1, 1, 0.22)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 16
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tip_pressed"]
+bg_color = Color(1, 1, 1, 0.5)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 16
+anti_aliasing = false
+
 [resource]
 default_font = ExtResource("1")
 default_font_size = 9
@@ -9,3 +55,7 @@ Label/colors/font_color = Color(0.788, 0.765, 0.69, 1)
 Label/colors/font_shadow_color = Color(0.078, 0.086, 0.09, 0.8)
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
+VirtualJoystick/styles/normal_joystick = SubResource("ring")
+VirtualJoystick/styles/normal_tip = SubResource("tip")
+VirtualJoystick/styles/pressed_joystick = SubResource("ring_pressed")
+VirtualJoystick/styles/pressed_tip = SubResource("tip_pressed")
