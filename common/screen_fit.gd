@@ -7,7 +7,9 @@ const MIN_SIZE := Vector2i(320, 180)
 
 
 func _ready() -> void:
-	get_window().size_changed.connect(_fit)
+	# Deferred: the window is still halfway through resizing when it emits this, and
+	# would overwrite the new scale with the old one, e.g. after rotating a phone.
+	get_window().size_changed.connect(_fit, CONNECT_DEFERRED)
 	_fit()
 
 
