@@ -3,12 +3,10 @@ extends CharacterBody2D
 ## Movement and continuous fire. Virtual joysticks and gamepad sticks share the
 ## same input actions; holding the left mouse button aims at the cursor.
 
-## Emitted for each new bullet. Whoever listens decides where it lives in the tree.
-signal fired(bullet: Bullet)
 signal health_changed(health: float, max_health: float)
 signal died
+signal picked_up
 
-const BULLET_SCENE := preload("res://weapons/bullet.tscn")
 const MOVE_DEADZONE := 0.15
 const AIM_DEADZONE := 0.25
 
@@ -17,16 +15,13 @@ const AIM_DEADZONE := 0.25
 @export var max_health := 100.0
 ## Seconds of invulnerability after being hit, so a crowd cannot kill in one frame.
 @export var mercy_time := 0.45
-@export var fire_interval := 0.1
-@export var muzzle_distance := 7.0
 
 var health := max_health
 
 var _mercy := 0.0
-var _cooldown := 0.0
 var _mouse_firing := false
 
-
+@onready var gun: Gun = $Gun
 @onready var _body: PixelDisc = $Body
 
 
@@ -50,6 +45,11 @@ func take_damage(amount: float) -> void:
 		died.emit()
 
 
+func heal(amount: float) -> void:
+	health = minf(health + amount, max_health)
+	health_changed.emit(health, max_health)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Godot emulates mouse clicks from touches; those must not fire.
 	var click := event as InputEventMouseButton
@@ -65,12 +65,7 @@ func _physics_process(delta: float) -> void:
 	_mercy = maxf(_mercy - delta, 0.0)
 	_body.visible = _mercy == 0.0 or Engine.get_physics_frames() % 8 < 5
 
-	_cooldown = maxf(_cooldown - delta, 0.0)
-	var direction := _aim_direction()
-	# The tolerance absorbs float error, which would otherwise delay a shot by one tick.
-	if direction != Vector2.ZERO and _cooldown < 0.001:
-		_fire(direction)
-		_cooldown = fire_interval
+	gun.update(_aim_direction(), delta)
 
 
 func _aim_direction() -> Vector2:
@@ -81,10 +76,3 @@ func _aim_direction() -> Vector2:
 	if _mouse_firing:
 		return global_position.direction_to(get_global_mouse_position())
 	return Vector2.ZERO
-
-
-func _fire(direction: Vector2) -> void:
-	var bullet: Bullet = BULLET_SCENE.instantiate()
-	bullet.position = global_position + direction * muzzle_distance
-	bullet.direction = direction
-	fired.emit(bullet)
