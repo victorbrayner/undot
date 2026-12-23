@@ -37,6 +37,9 @@ func _ready() -> void:
 	_pickup_spawner.spawned.connect(_pickups.add_child)
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_web_update)
+	_player.position = (_arena.size / 2.0).round()
+	ScreenFit.changed.connect(_on_screen_changed)
+	_on_screen_changed()
 	_hud.track(_player)
 	_hud.pause_pressed.connect(_pause)
 	_menu.confirmed.connect(_on_menu_confirmed)
@@ -76,6 +79,14 @@ func _pause() -> void:
 	_state = State.PAUSED
 	get_tree().paused = true
 	_menu.open("PAUSED", "", "PRESS TO RESUME")
+
+
+func _on_screen_changed() -> void:
+	_camera.position = -ScreenFit.arena_origin
+	# Nothing has happened yet on the title, so rebuild the arena in the new shape.
+	if _state == State.TITLE and is_node_ready() and ScreenFit.best_arena_size() != _arena.size:
+		_seen_title = false
+		get_tree().reload_current_scene.call_deferred()
 
 
 func _on_menu_confirmed() -> void:

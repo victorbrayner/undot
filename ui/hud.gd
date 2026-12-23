@@ -7,6 +7,8 @@ signal pause_pressed
 ## Arena rows covered by the HUD. It fades while the player is up there.
 const COVERED_HEIGHT := 38.0
 const FADED := 0.3
+## Keeps the text out of the rounded corners of phones.
+const CORNER_MARGIN := Vector2(10, 3)
 
 var _player: Player
 
@@ -19,6 +21,14 @@ var _player: Player
 
 func _ready() -> void:
 	%PauseButton.pressed.connect(pause_pressed.emit)
+	ScreenFit.changed.connect(_place)
+	_place()
+
+
+func _place() -> void:
+	var margin := CORNER_MARGIN if ScreenFit.has_cutout else Vector2.ZERO
+	_arena.position = ScreenFit.arena_origin + margin
+	_arena.size = ScreenFit.arena_size - Vector2(margin.x * 2.0, margin.y)
 
 
 func _process(delta: float) -> void:
