@@ -50,8 +50,8 @@ weapons = Array[ExtResource("12")]([ExtResource("13"), ExtResource("14"), ExtRes
 target = NodePath("../Player")
 
 [node name="Camera" type="Camera2D" parent="."]
+anchor_mode = 0
 script = ExtResource("22")
-position = Vector2(160, 90)
 
 [node name="TouchControls" parent="." instance=ExtResource("4")]
 

@@ -45,7 +45,9 @@ func _physics_process(delta: float) -> void:
 
 
 func interval() -> float:
-	return lerpf(first_interval, last_interval, minf(elapsed / ramp_time, 1.0))
+	var base := lerpf(first_interval, last_interval, minf(elapsed / ramp_time, 1.0))
+	# Larger arenas give more room to run, so they get more zombies.
+	return base * sqrt(Arena.BASE_AREA / (ScreenFit.arena_size.x * ScreenFit.arena_size.y))
 
 
 ## Past the ramp, zombies keep getting tougher so no run lasts forever.
@@ -78,7 +80,7 @@ func _spawn_point() -> Vector2:
 
 
 func _random_edge_point() -> Vector2:
-	var size := Arena.SIZE
+	var size := ScreenFit.arena_size
 	var along := randf() * (size.x + size.y)
 	var far_side := randf() < 0.5
 	if along < size.x:
