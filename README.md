@@ -5,3 +5,10 @@ Undot is a top-down twin-stick survival shooter built with Godot. You're a lone 
 ## Running
 
 Open the project with [Godot 4.8](https://godotengine.org/download) and press F5.
+
+## Controls
+
+| Action | Touch | Desktop |
+|---|---|---|
+| Move | Left joystick | `WASD` |
+| Aim and fire | Right joystick | Hold left mouse button |
