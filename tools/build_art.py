@@ -1,6 +1,6 @@
-"""Draws the pickup icons as PNG files. Needs only the Python standard library.
+"""Draws the pickup icons and the font as PNG files. Needs only the Python standard library.
 
-Usage: python tools/build_icons.py
+Usage: python tools/build_art.py
 """
 
 import struct
@@ -70,6 +70,27 @@ ICONS = {
     """,
 }
 
+# Each glyph is 5x7: seven rows, top to bottom, five bits per row.
+FONT = {
+    "A": "0E 11 11 1F 11 11 11", "B": "1E 11 11 1E 11 11 1E", "C": "0E 11 10 10 10 11 0E",
+    "D": "1E 11 11 11 11 11 1E", "E": "1F 10 10 1E 10 10 1F", "F": "1F 10 10 1E 10 10 10",
+    "G": "0E 11 10 17 11 11 0F", "H": "11 11 11 1F 11 11 11", "I": "0E 04 04 04 04 04 0E",
+    "J": "07 02 02 02 02 12 0C", "K": "11 12 14 18 14 12 11", "L": "10 10 10 10 10 10 1F",
+    "M": "11 1B 15 15 11 11 11", "N": "11 19 15 13 11 11 11", "O": "0E 11 11 11 11 11 0E",
+    "P": "1E 11 11 1E 10 10 10", "Q": "0E 11 11 11 15 12 0D", "R": "1E 11 11 1E 14 12 11",
+    "S": "0F 10 10 0E 01 01 1E", "T": "1F 04 04 04 04 04 04", "U": "11 11 11 11 11 11 0E",
+    "V": "11 11 11 11 11 0A 04", "W": "11 11 11 15 15 1B 11", "X": "11 11 0A 04 0A 11 11",
+    "Y": "11 11 0A 04 04 04 04", "Z": "1F 01 02 04 08 10 1F",
+    "0": "0E 11 13 15 19 11 0E", "1": "04 0C 04 04 04 04 0E", "2": "0E 11 01 06 08 10 1F",
+    "3": "1E 01 01 0E 01 01 1E", "4": "02 06 0A 12 1F 02 02", "5": "1F 10 1E 01 01 11 0E",
+    "6": "0E 10 10 1E 11 11 0E", "7": "1F 01 02 04 04 04 04", "8": "0E 11 11 0E 11 11 0E",
+    "9": "0E 11 11 0F 01 01 0E",
+    ".": "00 00 00 00 00 00 04", ",": "00 00 00 00 00 04 08", ":": "00 04 00 00 00 04 00",
+    "!": "04 04 04 04 04 00 04", "?": "0E 11 01 06 04 00 04", "-": "00 00 00 0E 00 00 00",
+    "+": "00 04 04 1F 04 04 00", "/": "01 01 02 04 08 10 10", "'": "04 04 00 00 00 00 00",
+}
+FONT_FIRST, FONT_LAST, FONT_COLUMNS = 32, 95, 16
+
 
 def rgba(color: str, alpha: int = 255) -> bytes:
     return bytes.fromhex(color) + bytes([alpha])
@@ -95,6 +116,19 @@ def render(art: str) -> list[list[bytes]]:
     return pixels
 
 
+def render_font() -> list[list[bytes]]:
+    """Lays the glyphs out in ASCII order, in 6x9 cells."""
+    rows = (FONT_LAST - FONT_FIRST + 1) // FONT_COLUMNS
+    pixels = [[rgba("ffffff", 0)] * (FONT_COLUMNS * 6) for _ in range(rows * 9)]
+    for char, art in FONT.items():
+        row, column = divmod(ord(char) - FONT_FIRST, FONT_COLUMNS)
+        for y, bits in enumerate(art.split()):
+            for x in range(5):
+                if int(bits, 16) >> (4 - x) & 1:
+                    pixels[row * 9 + y + 1][column * 6 + x] = rgba("ffffff")
+    return pixels
+
+
 def write_png(path: Path, pixels: list[list[bytes]]) -> None:
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -111,3 +145,4 @@ if __name__ == "__main__":
     for name, art in ICONS.items():
         folder = "pickups" if name == "medkit" else "weapons/icons"
         write_png(ROOT / folder / f"{name}.png", render(art))
+    write_png(ROOT / "ui/font.png", render_font())
