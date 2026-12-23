@@ -1,0 +1,14 @@
+# Godot cache
+.godot/
+
+# Exports and Android build
+/build/
+/android/
+*.apk
+*.aab
+*.exe
+*.pck
+
+# Signing keys
+*.keystore
+*.jks
