@@ -5,7 +5,7 @@ extends SceneTree
 var _failures := 0
 
 
-func _init() -> void:
+func _initialize() -> void:
 	_run()
 
 

@@ -22,3 +22,5 @@ colors = Array[Color]([Color(0.72, 0.8, 0.8, 1)])
 length = 14.0
 thickness = 1.0
 is_flame = false
+sound = &"rifle"
+shake = 1.8

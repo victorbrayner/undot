@@ -25,6 +25,11 @@ extends Resource
 @export var hit_radius := 1.5
 @export var explosion_radius := 0.0
 
+@export_group("Feel")
+## A key of Sfx.SOUNDS.
+@export var sound := &"pistol"
+@export var shake := 0.0
+
 @export_group("Look")
 ## Colors over the projectile's lifetime.
 @export var colors: Array[Color] = [Color("d8cd9c")]

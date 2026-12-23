@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 ScreenFit="*res://common/screen_fit.gd"
+Sfx="*res://audio/sfx.gd"
 
 [debug]
 
