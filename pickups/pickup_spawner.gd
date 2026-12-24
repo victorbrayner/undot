@@ -1,7 +1,7 @@
 class_name PickupSpawner
 extends Node
-## Decides what killed zombies leave behind. Everything on the ground comes from kills,
-## so fighting pays off more than running.
+## Decides what killed zombies leave behind, and drops a weapon somewhere every few seconds.
+## Only weapons come with time: everything else has to be fought for.
 
 signal spawned(pickup: Pickup)
 
@@ -9,9 +9,14 @@ const PICKUP_SCENE := preload("res://pickups/pickup.tscn")
 const EDGE := 14.0
 ## A weapon never lands this close to an armed player, who would swap by accident.
 const SWAP_DISTANCE := 40.0
+## Weapons that come with time land at least this far, so they are worth a trip.
+const MIN_PLAYER_DISTANCE := 45.0
 
 @export var weapons: Array[WeaponType] = []
 @export var target: Player
+## Seconds until the first weapon that comes with time, and between the next ones.
+@export var first_weapon_at := 5.0
+@export var weapon_every := 9.0
 ## Chance of a kill leaving a weapon while the player only has the pistol.
 @export var rescue_chance := 0.2
 ## Chance of a kill leaving anything otherwise.
@@ -28,21 +33,31 @@ const SWAP_DISTANCE := 40.0
 }
 
 var _since_drop := 0.0
+var _until_weapon := 0.0
 var _bag: Array[WeaponType] = []
+
+
+func _ready() -> void:
+	_until_weapon = first_weapon_at
 
 
 func _physics_process(delta: float) -> void:
 	_since_drop += delta
+	_until_weapon -= delta
+	if _until_weapon <= 0.0:
+		_until_weapon += weapon_every
+		_place(Pickup.Kind.WEAPON, _far_point(), true)
 
 
-## Call for every kill that may leave something.
-func roll(at: Vector2) -> void:
-	if _since_drop < min_gap:
+## Call for every kill that may leave something. Tougher zombies have more [param loot]:
+## it multiplies the chances and shortens the wait since the last drop.
+func roll(at: Vector2, loot := 1.0) -> void:
+	if _since_drop < min_gap / loot:
 		return
 	var unarmed := target.gun.weapon == target.gun.default_weapon
-	if unarmed and _can_drop(Pickup.Kind.WEAPON, at) and randf() < rescue_chance:
+	if unarmed and _can_drop(Pickup.Kind.WEAPON, at) and randf() < rescue_chance * loot:
 		drop(Pickup.Kind.WEAPON, at)
-	elif randf() < chance:
+	elif randf() < chance * loot:
 		var kinds := weights.keys().filter(_can_drop.bind(at))
 		if not kinds.is_empty():
 			var odds := PackedFloat32Array(kinds.map(func(kind: Pickup.Kind) -> float: return weights[kind]))
@@ -51,8 +66,13 @@ func roll(at: Vector2) -> void:
 
 func drop(kind: Pickup.Kind, at: Vector2) -> void:
 	_since_drop = 0.0
+	_place(kind, at, false)
+
+
+func _place(kind: Pickup.Kind, at: Vector2, timed: bool) -> void:
 	var pickup: Pickup = PICKUP_SCENE.instantiate()
 	pickup.kind = kind
+	pickup.timed = timed
 	if kind == Pickup.Kind.WEAPON:
 		pickup.weapon = _next_weapon()
 	pickup.position = at.clamp(Vector2.ONE * EDGE, ScreenFit.arena_size - Vector2.ONE * EDGE).round()
@@ -60,10 +80,21 @@ func drop(kind: Pickup.Kind, at: Vector2) -> void:
 	spawned.emit.call_deferred(pickup)
 
 
+func _far_point() -> Vector2:
+	var area := Rect2(Vector2.ZERO, ScreenFit.arena_size).grow(-EDGE)
+	var point := Vector2.ZERO
+	for attempt in 8:
+		point = area.position + Vector2(randf(), randf()) * area.size
+		if point.distance_to(target.position) > MIN_PLAYER_DISTANCE:
+			break
+	return point
+
+
 ## One of each kind on the ground at a time, and medkits only for the hurt.
+## Weapons that came with time do not count, or they would hold back the ones from kills.
 func _can_drop(kind: Pickup.Kind, at: Vector2) -> bool:
 	for pickup: Pickup in get_tree().get_nodes_in_group(&"pickups"):
-		if pickup.kind == kind:
+		if pickup.kind == kind and not pickup.timed:
 			return false
 	match kind:
 		Pickup.Kind.WEAPON:
