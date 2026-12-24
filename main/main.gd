@@ -102,7 +102,7 @@ func _pause() -> void:
 		return
 	_state = State.PAUSED
 	get_tree().paused = true
-	_open_menu("PAUSED", func() -> String: return "", "RESUME")
+	_open_menu("PAUSED", func() -> String: return "", "RESUME", false, true)
 
 
 func _on_screen_changed() -> void:
@@ -238,9 +238,10 @@ func _on_player_died() -> void:
 		return "\n".join([tr("SCORE %d") % score, tr("TIME %s") % time, record] + _board_lines()), "PLAY AGAIN", true)
 
 
-func _open_menu(title: String, body: Callable, action: String, is_short := false) -> void:
+func _open_menu(title: String, body: Callable, action: String, is_short := false,
+		can_go_back := false) -> void:
 	_touch_controls.enabled = false
-	_menu.open(title, body, action, is_short)
+	_menu.open(title, body, action, is_short, can_go_back)
 
 
 ## Installed web versions run from a cache. Reload into the new one, but never mid-run.

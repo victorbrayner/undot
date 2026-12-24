@@ -22,7 +22,8 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | Move | Left joystick | Left stick or D-pad | `WASD` |
 | Aim and fire | Right joystick | Right stick | Hold left mouse button |
 | Pause | Button in the corner | Start | `Esc` or `P` |
-| Menus | Tap | D-pad or left stick, A | Mouse, or arrows and `Enter` |
+| Menus | Tap | D-pad or left stick, A to confirm, B to go back | Mouse, or arrows and `Enter` |
+| Typing a name | Tap | Also X to delete, Y for a space, Start for OK | Type, `Enter` |
 | Full screen | In the menus | In the menus | `F` |
 
 ## Development

@@ -54,9 +54,9 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key == null:
-		if event.is_action_pressed("pause"):
+		var button := event as InputEventJoypadButton
+		if button and button.pressed and _use_button(button.button_index):
 			get_viewport().set_input_as_handled()
-			_close()
 		return
 	if not key.pressed:
 		return
@@ -73,6 +73,17 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Shortcuts, as in the keyboards of game consoles. The others move around and press keys.
+func _use_button(button: JoyButton) -> bool:
+	match button:
+		JOY_BUTTON_B: _close()
+		JOY_BUTTON_X: _delete()
+		JOY_BUTTON_Y: _type(" ")
+		JOY_BUTTON_START: _confirm()
+		_: return false
+	return true
 
 
 func _type(letter: String) -> void:

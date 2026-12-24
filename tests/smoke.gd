@@ -40,10 +40,19 @@ func _run() -> void:
 	settings.language = "en"
 	DirAccess.remove_absolute(settings.path)
 	await _press("ui_up")
-	await _press("ui_accept")
-	_check(not paused, "the main button starts the run")
+	# With the buttons themselves: Godot does not tie A to accepting on its own.
+	await _press_button(JOY_BUTTON_A)
+	_check(not paused, "A starts the run")
+	await _press_button(JOY_BUTTON_START)
+	_check(paused, "Start pauses")
+	await _ticks(60)
+	await _press_button(JOY_BUTTON_A)
+	_check(not paused, "A resumes")
 	await _press("pause")
-	_check(paused, "the pause button pauses")
+	await _ticks(60)
+	await _press_button(JOY_BUTTON_B)
+	_check(not paused, "B resumes")
+	await _press("pause")
 	await _ticks(60)
 	await _press("ui_accept")
 	_check(not paused, "the main button resumes")
@@ -62,9 +71,10 @@ func _run() -> void:
 	settings.language = "en"
 	var version: String = main.get_node("Menu/Version").text
 	_check(version.length() > 1, "the menus show the version")
+	var tiny: Dictionary = load("res://ui/tiny_text.gd").GLYPHS
 	for letter in version + "-DEV 0123456789ABCDEF":
-		if not font.has_char(letter.unicode_at(0)):
-			_check(false, "the font can draw %s in the version" % letter)
+		if not tiny.has(letter):
+			_check(false, "%s can be drawn in the version" % letter)
 
 	# The leaderboard stays out of the way without a server. With one, it asks for a name.
 	var online: Node = root.get_node("Online")
@@ -77,6 +87,9 @@ func _run() -> void:
 	online._working = true # Keeps it from calling anyone.
 	menu.open("PAUSED", func() -> String: return "", "RESUME")
 	_check(menu._name.visible, "the menus show the name")
+	await _ticks(60)
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	_check(menu._name.has_focus(), "down leads to the first option")
 	menu._ask_name()
 	await _ticks(2)
 	await _press("ui_accept")
@@ -96,6 +109,16 @@ func _run() -> void:
 	await _press("ui_accept")
 	_check(online.player_name == "QWE", "names can be written with a gamepad and a keyboard")
 	_check(menu.get_node("Column").visible and not menu._name_entry.visible, "then the menu is back")
+	menu._ask_name()
+	for button: JoyButton in [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_A]:
+		await _press_button(button)
+	_check(menu._name_entry._text == "QW Q", "X deletes, Y leaves a space and A types")
+	await _press_button(JOY_BUTTON_B)
+	_check(menu.get_node("Column").visible and online.player_name == "QWE", "B gives up on the name")
+	menu._ask_name()
+	await _press_button(JOY_BUTTON_A)
+	await _press_button(JOY_BUTTON_START)
+	_check(online.player_name == "QWEQ", "Start confirms the name")
 	menu._show_board()
 	online.board = {
 		"top": [{"rank": 1.0, "name": "ANA", "score": 9.0, "seconds": 61.0, "input": "touch"}],
@@ -104,8 +127,8 @@ func _run() -> void:
 	online.changed.emit()
 	await _ticks(2)
 	_check(menu._board_screen.visible and not menu.get_node("Column").visible, "the leaderboard opens from the menus")
-	await _press("pause")
-	_check(menu.visible and menu.get_node("Column").visible, "going back from it does not resume the game")
+	await _press_button(JOY_BUTTON_B)
+	_check(menu.visible and menu.get_node("Column").visible, "B goes back from it and does not resume the game")
 	menu.hide()
 	online.server = ""
 	online._working = false
@@ -361,6 +384,15 @@ func _press(action: String) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()
 		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _ticks(2)
+
+
+func _press_button(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
 		event.pressed = pressed
 		Input.parse_input_event(event)
 		await _ticks(2)
