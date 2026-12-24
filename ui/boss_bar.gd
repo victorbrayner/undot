@@ -30,7 +30,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not is_instance_valid(_boss):
 		return
-	var bar := Rect2(Vector2(0, 2), Vector2(size.x, 4))
-	draw_rect(bar.grow(1.0), PixelDisc.OUTLINE)
-	bar.size.x = ceilf(size.x * clampf(_boss.health / _boss.max_health, 0.0, 1.0))
+	var bar := Rect2(Vector2.ZERO, size)
+	draw_rect(bar, PixelDisc.OUTLINE)
+	bar = bar.grow(-1.0)
+	bar.size.x = ceilf(bar.size.x * clampf(_boss.health / _boss.max_health, 0.0, 1.0))
 	draw_rect(bar, _boss.type.color)
