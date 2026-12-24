@@ -191,6 +191,8 @@ func _on_picked_up(pickup: Pickup) -> void:
 			_spawner.hold(FREEZE_TIME)
 		Pickup.Kind.SHIELD:
 			Sfx.play(&"shield")
+		Pickup.Kind.WIPEOUT:
+			_wipe_out()
 
 
 ## Heavy ones that slide into the border crack the floor there.
@@ -219,6 +221,19 @@ func _on_cleared(crowd: int) -> void:
 		_burst(center + Vector2.from_angle(TAU * i / 8.0) * 40.0, GOLD, 8)
 	_spawner.hold(CLEAR_RESPITE)
 	_pickup_spawner.drop_power(center)
+
+
+## Every zombie dies, the boss included. Too easy to count as clearing the arena.
+func _wipe_out() -> void:
+	Sfx.play(&"wipeout")
+	_camera.shake(4.0)
+	_clear_watch.set_physics_process(false)
+	var ring := Wipeout.new()
+	ring.position = _player.position
+	ring.finished.connect(func() -> void:
+		_clear_watch.forget()
+		_clear_watch.set_physics_process(_state == State.PLAYING))
+	_effects.add_child(ring)
 
 
 func _on_enemy_spat(shot: EnemyShot) -> void:

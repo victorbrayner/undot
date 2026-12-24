@@ -23,7 +23,7 @@ PALETTE = {
 }
 
 # Lying on the ground, but not weapons.
-PICKUPS = ("medkit", "bomb", "freeze", "shield")
+PICKUPS = ("medkit", "bomb", "freeze", "shield", "wipeout")
 # How each player on the leaderboard aimed.
 INPUTS = ("touch", "gamepad", "mouse")
 ICONS = {
@@ -92,6 +92,16 @@ ICONS = {
         ggggggggggggo
         ...w...-.....
         ...w...-.....
+    """,
+    "wipeout": """
+        .+++++++.
+        +++++++++
+        +rr+++rr+
+        +rr+++rr+
+        ++++-++++
+        .+++++++.
+        ..+-+-+..
+        ..+-+-+..
     """,
     "medkit": """
         +++++++++

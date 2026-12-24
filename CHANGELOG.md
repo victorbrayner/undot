@@ -6,6 +6,7 @@ O que muda para quem joga. Cada seção vira o texto da release de mesmo número
 
 - **Placar online:** escolha um apelido, veja os 10 melhores e, no fim da partida, a sua posição e quem é o próximo a bater. Cada versão de jogabilidade tem o seu placar.
 - **Arena limpa:** acabe com uma multidão de 15 ou mais zumbis, sem sobrar nenhum à vista, e ganhe pontos, um item e um respiro.
+- **Extermínio:** um item raro que mata todos os zumbis da arena, até o chefe.
 - **Trombada:** esbarrar em um zumbi agora também fere ele. Com o escudo, só ele se machuca.
 - **Mais kits médicos** quando a sua vida está baixa.
 - **A arena sofre:** o chão racha com explosões e com o chefe, o fogo queima, as investidas deixam marcas e os tiros lascam a borda.

@@ -290,6 +290,26 @@ func _run() -> void:
 	for old in pickups.get_children():
 		old.free()
 
+	# A wipeout kills everyone, the boss included, but is no feat.
+	for i in 20:
+		await _place_enemy(main, "brute", center + Vector2.from_angle(TAU * i / 20) * 80.0)
+	await _place_enemy(main, "boss", center + Vector2(0, -70))
+	await _ticks(2)
+	var points: int = main.score
+	loot.drop(kinds.WIPEOUT, center)
+	await _ticks(90)
+	_check(main.get_node("Enemies").get_child_count() == 0 and main.score > points, "a wipeout kills every zombie")
+	# The dead boss leaves a weapon and a medkit; the bonus would add a power.
+	_check(pickups.get_children().all(func(p: Node) -> bool: return p.kind in [kinds.WEAPON, kinds.MEDKIT]),
+			"and does not count as clearing the arena")
+	_check(main.get_node("ClearWatch").is_physics_processing(), "which can still be done later")
+	spawner._held = 0.0
+	for old in pickups.get_children():
+		old.free()
+
+	# The prize for the crowd may have been a shield.
+	player._shield = 0.0
+
 	# Weapons also come with time, even with one from a kill on the ground.
 	for old in pickups.get_children():
 		old.free()
