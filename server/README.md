@@ -65,6 +65,8 @@ With the server running, check the game against it from the repository root:
 godot --headless --path . -s res://tests/online.gd -- http://127.0.0.1:8787
 ```
 
+It signs up three players, and the server takes five a minute from each address: wait a minute before running it again.
+
 To play against it, put that address in `online/server` in `project.godot`, without committing it. Use `127.0.0.1`: on Windows, Godot may not reach `localhost`.
 
 ## First deploy
