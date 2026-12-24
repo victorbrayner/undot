@@ -55,6 +55,11 @@ jobs:
             -s res://tests/smoke.gd | tee /tmp/smoke.log
           grep -qx OK /tmp/smoke.log
 
+      - name: Check the version has release notes
+        run: |
+          version=$(sed -n 's|^config/version="\(.*\)"|\1|p' project.godot)
+          grep -qxF "## $version" CHANGELOG.md
+
       - name: Build
         run: |
           build() { # ref, destination
@@ -63,6 +68,10 @@ jobs:
             if [ ! -f "$src/export_presets.cfg" ]; then
               echo "$1 has no web build yet"
               return
+            fi
+            if [ "$2" = test ]; then # Tells test builds apart on screen.
+              commit=$(git -C "$src" rev-parse --short=7 HEAD)
+              sed -i "s|^\(config/version=\".*\)\"|\1-dev $commit\"|" "$src/project.godot"
             fi
             mkdir -p "$GITHUB_WORKSPACE/build/site/$2"
             godot --headless --path "$src" --import
@@ -82,6 +91,16 @@ jobs:
         with:
           path: build/site
 
+      - name: Zip the stable build for the release
+        if: github.event_name == 'push' && github.ref_name == 'main'
+        run: cd build/site && zip -qr ../undot-web.zip . -x 'test/*'
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref_name == 'main'
+        with:
+          name: undot-web
+          path: build/undot-web.zip
+
   deploy:
     needs: build
     if: github.event_name != 'pull_request'
@@ -97,3 +116,31 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  release:
+    needs: deploy
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: undot-web
+
+      - name: Tag and release a new version
+        run: |
+          version=$(sed -n 's|^config/version="\(.*\)"|\1|p' project.godot)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already out"
+            exit
+          fi
+          awk -v title="## $version" '$0 == title { on = 1; next } /^## / { on = 0 } on' \
+            CHANGELOG.md > /tmp/notes.md
+          mv undot-web.zip "undot-v$version-web.zip"
+          gh release create "v$version" "undot-v$version-web.zip" --target "$GITHUB_SHA" \
+            --title "v$version" --notes-file /tmp/notes.md

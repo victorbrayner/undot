@@ -42,3 +42,9 @@ godot --headless --fixed-fps 60 --quit-after 16000 -s res://tests/smoke.gd
 ```
 
 Pushing to `main` or `develop` tests both and publishes the site.
+
+## Releases
+
+The version is `config/version` in `project.godot`. The minor number goes up when gameplay changes, the patch number for fixes and polish. After a merge into `main` is published, CI tags it and creates the [release](https://github.com/victorbrayner/undot/releases), with that version's section of `CHANGELOG.md` and the web build. Nothing happens if the version is already tagged.
+
+The menus show the version. The test site adds `-dev` and the commit.
