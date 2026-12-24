@@ -1,6 +1,6 @@
 class_name Explosion
 extends Node2D
-## Hurts every zombie around it once, then burns out.
+## Hurts every zombie around it once and clears enemy shots, then burns out.
 
 const DURATION := 0.28
 const KNOCKBACK := 160.0
@@ -24,6 +24,9 @@ func _ready() -> void:
 			enemy.has_loot = loot
 			enemy.take_damage(damage, position.direction_to(enemy.position) * KNOCKBACK)
 			enemy.has_loot = true
+	for shot: EnemyShot in get_tree().get_nodes_in_group(EnemyShot.GROUP):
+		if position.distance_to(shot.position) < radius:
+			shot.pop()
 
 
 func _process(delta: float) -> void:

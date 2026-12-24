@@ -38,7 +38,7 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 
 ```
 godot --headless --import
-godot --headless --fixed-fps 60 --quit-after 9000 -s res://tests/smoke.gd
+godot --headless --fixed-fps 60 --quit-after 16000 -s res://tests/smoke.gd
 ```
 
 Pushing to `main` or `develop` tests both and publishes the site.
