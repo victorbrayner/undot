@@ -3,7 +3,7 @@ extends Node
 ## Endless, ever faster stream of zombies, with a burst of them every so often.
 
 signal spawned(enemy: Enemy)
-signal horde_started
+signal horde_warned(seconds: float)
 signal boss_warned(seconds: float)
 signal boss_spawned(boss: Enemy)
 
@@ -12,6 +12,7 @@ const ENEMY_SCENE := preload("res://enemies/enemy.tscn")
 const MARGIN := 12.0
 const SAFE_DISTANCE := 70.0
 const BOSS_WARNING := 3.0
+const HORDE_WARNING := 2.5
 ## Zombies come this much slower during a boss fight.
 const BOSS_RELIEF := 1.7
 ## Each boss is this much tougher than the one before.
@@ -69,10 +70,12 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(_boss):
 		return
 	_update_boss(delta)
+	var before := _until_horde
 	_until_horde -= delta
+	if before > HORDE_WARNING and _until_horde <= HORDE_WARNING:
+		horde_warned.emit(HORDE_WARNING)
 	if _until_horde <= 0.0:
 		_until_horde += horde_every
-		horde_started.emit()
 		for i in horde_size + int(elapsed / horde_growth):
 			spawn(_pick_type())
 
@@ -86,6 +89,8 @@ func _update_boss(delta: float) -> void:
 		_until_boss = boss_every
 		_boss = _create(boss_type, health_scale() * (1.0 + BOSS_GROWTH * _bosses))
 		_bosses += 1
+		# A horde already announced waits too, and is announced again.
+		_until_horde = maxf(_until_horde, HORDE_WARNING + 0.5)
 		spawned.emit(_boss)
 		boss_spawned.emit(_boss)
 
