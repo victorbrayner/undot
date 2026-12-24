@@ -16,10 +16,16 @@ var _time_left := LIFETIME
 
 func _ready() -> void:
 	_icon.texture = weapon.icon if weapon else MEDKIT_ICON
-	body_entered.connect(_on_body_entered)
 
 
 func _physics_process(delta: float) -> void:
+	# Checked every tick, not only on entering: a player standing on a medkit takes it
+	# as soon as it is of use.
+	for body in get_overlapping_bodies():
+		if body is Player and _give_to(body):
+			body.picked_up.emit()
+			queue_free()
+			return
 	_time_left -= delta
 	_icon.position.y = roundf(sin(_time_left * 4.0))
 	if _time_left < BLINK_TIME:
@@ -33,13 +39,12 @@ func _draw() -> void:
 	draw_rect(Rect2(-7, 5, 14, 2), Color(0, 0, 0, 0.25))
 
 
-func _on_body_entered(body: Node2D) -> void:
-	var player := body as Player
-	if player == null or is_queued_for_deletion():
-		return
+## Returns whether it was used up. A medkit stays on the ground while the player is unhurt.
+func _give_to(player: Player) -> bool:
 	if weapon:
 		player.gun.equip(weapon)
-	else:
+	elif player.health < player.max_health:
 		player.heal(HEAL)
-	player.picked_up.emit()
-	queue_free()
+	else:
+		return false
+	return true

@@ -44,10 +44,13 @@ func drop(weapon: WeaponType) -> void:
 
 
 ## Shuffled bag: every weapon shows up once before any repeats.
+## The one in the player's hands is put off, since it would bring nothing new.
 func _next_weapon() -> WeaponType:
 	if _bag.is_empty():
 		_bag = weapons.duplicate()
 		_bag.shuffle()
+	if _bag.back() == target.gun.weapon and _bag.size() > 1:
+		_bag.push_front(_bag.pop_back())
 	return _bag.pop_back()
 
 

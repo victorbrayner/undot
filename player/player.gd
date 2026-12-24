@@ -14,12 +14,15 @@ const AIM_DEADZONE := 0.25
 @export var radius := 6.0
 @export var speed := 70.0
 @export var max_health := 100.0
-## Seconds of invulnerability after being hit, so a crowd cannot kill in one frame.
+## Seconds of protection after being hit, so a crowd cannot kill in one frame.
+## A stronger hit still gets through, but only for the difference.
 @export var mercy_time := 0.45
 
 var health := max_health
 
 var _mercy := 0.0
+## Strongest hit taken during the current protection.
+var _mercy_hit := 0.0
 var _mouse_firing := false
 
 @onready var gun: Gun = $Gun
@@ -35,10 +38,15 @@ func is_alive() -> bool:
 
 
 func take_damage(amount: float) -> void:
-	if not is_alive() or _mercy > 0.0:
+	if not is_alive():
 		return
-	health = maxf(health - amount, 0.0)
-	_mercy = mercy_time
+	if _mercy == 0.0:
+		_mercy = mercy_time
+		_mercy_hit = 0.0
+	if amount <= _mercy_hit:
+		return
+	health = maxf(health - (amount - _mercy_hit), 0.0)
+	_mercy_hit = amount
 	health_changed.emit(health, max_health)
 	hurt.emit()
 	if not is_alive():
