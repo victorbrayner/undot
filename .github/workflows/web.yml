@@ -12,7 +12,7 @@ env:
   GODOT_VERSION: "4.8"
   # Leaderboard of each site, see server/README.md. Without an address, the game leaves it off.
   TEST_SERVER: https://undot-server-test.undot-server.workers.dev
-  STABLE_SERVER: ""
+  STABLE_SERVER: https://undot-server.undot-server.workers.dev
 
 jobs:
   build:

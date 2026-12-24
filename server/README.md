@@ -7,10 +7,10 @@ The online leaderboard: a [Cloudflare Worker](https://developers.cloudflare.com/
 | Step | State |
 |---|---|
 | 1. API, database and tests | Done, runs locally |
-| 2. Cloudflare account, databases, secrets and first deploy | Test: live at https://undot-server-test.undot-server.workers.dev. Production: to do, once v0.2.0 is approved |
+| 2. Cloudflare account, databases, secrets and first deploy | Done. Test: https://undot-server-test.undot-server.workers.dev. Production: https://undot-server.undot-server.workers.dev |
 | 3. Game: nickname, sending runs, standing on the game over screen | Done. The workflow writes the address of each site's server into its build |
 | 4. Game: leaderboard screen | Done |
-| 5. Release as v0.2.0 | To do |
+| 5. Release as v0.2.0 | Done when the pull request into `main` is merged |
 
 ## Decisions (2026-12-24)
 

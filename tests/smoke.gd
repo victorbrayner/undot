@@ -78,6 +78,7 @@ func _run() -> void:
 
 	# The leaderboard stays out of the way without a server. With one, it asks for a name.
 	var online: Node = root.get_node("Online")
+	_check(online.path_for("https://a") != online.path_for("https://b"), "each server has its own player")
 	online.path = "user://smoke_online.cfg"
 	online.server = ""
 	var menu: Node = main.get_node("Menu")
