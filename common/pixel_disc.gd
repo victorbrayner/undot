@@ -20,6 +20,12 @@ const DROP_SHADOW := Color(0, 0, 0, 0.25)
 		shade = value
 		queue_redraw()
 
+## Random dirt baked into the surface. Turn off to draw something else on top.
+@export var speckled := true:
+	set(value):
+		speckled = value
+		queue_redraw()
+
 static var _textures := {}
 
 
@@ -29,7 +35,7 @@ func _draw() -> void:
 
 
 func _texture() -> ImageTexture:
-	var key := [radius, color, shade]
+	var key := [radius, color, shade, speckled]
 	if not _textures.has(key):
 		_textures[key] = ImageTexture.create_from_image(_bake())
 	return _textures[key]
@@ -42,6 +48,8 @@ func _bake() -> Image:
 	fill_disc(image, center, radius + 1, OUTLINE)
 	fill_disc(image, center, radius, shade)
 	fill_disc(image, center - Vector2i.ONE, radius - 1, color)
+	if not speckled:
+		return image
 	var random := RandomNumberGenerator.new()
 	random.seed = radius
 	for i in radius * radius / 3:

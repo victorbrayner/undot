@@ -24,6 +24,7 @@ var _mouse_firing := false
 
 @onready var gun: Gun = $Gun
 @onready var _body: PixelDisc = $Body
+@onready var _marks: TurningMarks = $Body/Marks
 
 
 func _ready() -> void:
@@ -67,7 +68,9 @@ func _physics_process(delta: float) -> void:
 	_mercy = maxf(_mercy - delta, 0.0)
 	_body.visible = _mercy == 0.0 or fmod(_mercy, 0.13) < 0.08
 
-	gun.update(_aim_direction(), delta)
+	var aim := _aim_direction()
+	_marks.face(aim)
+	gun.update(aim, delta)
 
 
 func _aim_direction() -> Vector2:
