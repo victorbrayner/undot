@@ -78,3 +78,9 @@ Pushing to `main` or `develop` runs the tests, including the game against a loca
 The version is `config/version` in `project.godot`. The minor number goes up when gameplay changes, the patch number for fixes and polish. After a merge into `main` is published, CI tags it and creates the [release](https://github.com/victorbrayner/undot/releases), with that version's section of `CHANGELOG.md` and the web build. Nothing happens if the version is already tagged.
 
 The menus show the version. The test site adds `-dev` and the commit.
+
+## License
+
+The code is here to be read, not reused: all rights reserved. See [LICENSE](LICENSE).
+
+Made with [Godot Engine](https://godotengine.org/license), which has its own license.
