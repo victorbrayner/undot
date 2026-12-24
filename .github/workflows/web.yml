@@ -51,7 +51,7 @@ jobs:
       - name: Test
         run: |
           godot --headless --import
-          timeout 120 godot --headless --fixed-fps 60 --quit-after 9000 \
+          timeout 120 godot --headless --fixed-fps 60 --quit-after 16000 \
             -s res://tests/smoke.gd | tee /tmp/smoke.log
           grep -qx OK /tmp/smoke.log
 

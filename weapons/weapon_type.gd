@@ -24,6 +24,8 @@ extends Resource
 @export var pierce := 0
 @export var hit_radius := 1.5
 @export var explosion_radius := 0.0
+## Whether projectiles take enemy shots down, one each. Explosions always do.
+@export var clears_shots := false
 
 @export_group("Feel")
 ## A key of Sfx.SOUNDS.

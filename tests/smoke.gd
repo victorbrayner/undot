@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless smoke test. Run it with:
-##   godot --headless --fixed-fps 60 --quit-after 5000 --path . -s res://tests/smoke.gd
+##   godot --headless --fixed-fps 60 --quit-after 16000 --path . -s res://tests/smoke.gd
 
 var _failures := 0
 
@@ -193,6 +193,27 @@ func _run() -> void:
 	spawner.set_physics_process(false)
 	for old in enemies.get_children() + pickups.get_children():
 		old.free()
+
+	# Shotgun pellets and explosions take enemy shots down; other weapons do not.
+	for kind: String in ["pistol", "smg", "flamethrower", "rifle", "shotgun", "launcher"]:
+		player.position = center
+		player.gun.equip(load("res://weapons/types/%s.tres" % kind))
+		if kind == "launcher":
+			await _place_enemy(main, "giant", center + Vector2(60, 0))
+		var shot: Node2D = load("res://enemies/enemy_shot.tscn").instantiate()
+		# Close enough for the shotgun's random spread not to miss it.
+		shot.position = center + Vector2(45 if kind == "launcher" else 20, 0)
+		main.get_node("Projectiles").add_child(shot)
+		_aim(Vector2.RIGHT)
+		await _ticks(40)
+		_aim(Vector2.ZERO)
+		var cleared := not is_instance_valid(shot)
+		_check(cleared == (kind in ["shotgun", "launcher"]), "%s %s enemy shots" % [kind, "clears" if cleared else "ignores"])
+		if not cleared:
+			shot.free()
+		for old in enemies.get_children() + pickups.get_children():
+			old.free()
+	player.gun.equip(player.gun.default_weapon)
 
 	# Every weapon fires, runs dry and falls back to the pistol.
 	player.max_health = 1e9

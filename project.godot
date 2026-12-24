@@ -307,6 +307,7 @@ locale/translations=PackedStringArray("res://locale/pt_BR.po")
 2d_physics/layer_2="player"
 2d_physics/layer_3="enemies"
 2d_physics/layer_4="projectiles"
+2d_physics/layer_5="enemy_shots"
 
 [rendering]
 
