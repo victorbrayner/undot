@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
 [ext_resource type="Script" path="res://ui/option_row.gd" id="3"]
 [ext_resource type="Script" path="res://ui/name_entry.gd" id="4"]
+[ext_resource type="Script" path="res://ui/board_screen.gd" id="5"]
 
 [node name="Menu" type="CanvasLayer"]
 process_mode = 3
@@ -83,6 +84,23 @@ theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Board" type="Button" parent="Column/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
+text = "LEADERBOARD"
+alignment = 0
+script = ExtResource("3")
+
+[node name="Value" type="Label" parent="Column/Options/Board"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+text = "TOP 10"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="Language" type="Button" parent="Column/Options"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 18)
@@ -130,6 +148,31 @@ offset_right = -6.0
 theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="BoardScreen" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+theme_override_constants/separation = 5
+alignment = 1
+script = ExtResource("5")
+
+[node name="Title" type="Label" parent="BoardScreen"]
+auto_translate_mode = 2
+horizontal_alignment = 1
+
+[node name="Table" type="Control" parent="BoardScreen"]
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Back" type="Button" parent="BoardScreen"]
+custom_minimum_size = Vector2(100, 22)
+size_flags_horizontal = 4
+theme_type_variation = &"Primary"
+text = "BACK"
 
 [node name="NameEntry" type="VBoxContainer" parent="."]
 unique_name_in_owner = true

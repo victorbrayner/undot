@@ -29,6 +29,8 @@ var _is_short := false
 @onready var _options: GridContainer = %Options
 @onready var _name: OptionRow = %Name
 @onready var _name_entry: NameEntry = %NameEntry
+@onready var _board: OptionRow = %Board
+@onready var _board_screen: BoardScreen = %BoardScreen
 @onready var _language: OptionRow = %Language
 @onready var _rate: OptionRow = %Rate
 @onready var _fullscreen: OptionRow = %Fullscreen
@@ -41,6 +43,8 @@ func _ready() -> void:
 	_name.pressed.connect(_ask_name)
 	_name_entry.chosen.connect(Online.choose_name)
 	_name_entry.closed.connect(_on_name_entry_closed)
+	_board.pressed.connect(_show_board)
+	_board_screen.closed.connect(_on_board_closed)
 	Online.changed.connect(_refresh)
 	_language.pressed.connect(Settings.switch_language)
 	_rate.pressed.connect(_switch_rate)
@@ -74,7 +78,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or _name_entry.visible:
+	if not visible or _name_entry.visible or _board_screen.visible:
 		return
 	if _guard > 0.0:
 		if event.is_pressed():
@@ -108,11 +112,12 @@ func _refresh() -> void:
 
 func _arrange_options() -> void:
 	_name.visible = Online.is_enabled()
+	_board.visible = Online.is_enabled()
 	_language.visible = not _is_short
 	_rate.visible = not _is_short
 	_fullscreen.visible = not _is_short and Fullscreen.support != Fullscreen.Support.ALWAYS_ON
 	var rows := _options.get_children().filter(func(row: Control) -> bool: return row.visible)
-	var is_wide := rows.size() > 3 and get_viewport().get_visible_rect().size.x >= WIDE
+	var is_wide := (rows.size() > 3 or _is_short) and get_viewport().get_visible_rect().size.x >= WIDE
 	_options.columns = 2 if is_wide else 1
 	for row: Control in rows:
 		row.custom_minimum_size.x = NARROW_ROW_WIDTH if is_wide else ROW_WIDTH
@@ -128,6 +133,16 @@ func _on_name_entry_closed() -> void:
 	_refresh()
 	# After naming oneself, the next press plays instead of asking again.
 	_main_button.grab_focus()
+
+
+func _show_board() -> void:
+	%Column.hide()
+	_board_screen.open()
+
+
+func _on_board_closed() -> void:
+	%Column.show()
+	_board.grab_focus()
 
 
 func _switch_rate() -> void:

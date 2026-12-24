@@ -9,7 +9,7 @@ The online leaderboard: a [Cloudflare Worker](https://developers.cloudflare.com/
 | 1. API, database and tests | Done, runs locally |
 | 2. Cloudflare account, databases, secrets and first deploy | **Next.** Needs the owner to create the account and log in |
 | 3. Game: nickname, sending runs, standing on the game over screen | Done against the local server. Off until `online/server` has an address in `project.godot` |
-| 4. Game: leaderboard screen | To do |
+| 4. Game: leaderboard screen | Done |
 | 5. Release as v0.2.0 | To do |
 
 ## Decisions (2026-12-24)

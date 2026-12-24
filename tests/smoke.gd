@@ -96,6 +96,16 @@ func _run() -> void:
 	await _press("ui_accept")
 	_check(online.player_name == "QWE", "names can be written with a gamepad and a keyboard")
 	_check(menu.get_node("Column").visible and not menu._name_entry.visible, "then the menu is back")
+	menu._show_board()
+	online.board = {
+		"top": [{"rank": 1.0, "name": "ANA", "score": 9.0, "seconds": 61.0, "input": "touch"}],
+		"me": {"rank": 12.0, "name": "QWE", "score": 1.0, "seconds": 5.0, "input": "mouse"},
+	}
+	online.changed.emit()
+	await _ticks(2)
+	_check(menu._board_screen.visible and not menu.get_node("Column").visible, "the leaderboard opens from the menus")
+	await _press("pause")
+	_check(menu.visible and menu.get_node("Column").visible, "going back from it does not resume the game")
 	menu.hide()
 	online.server = ""
 	online._working = false

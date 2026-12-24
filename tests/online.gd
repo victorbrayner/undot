@@ -40,9 +40,18 @@ func _run() -> void:
 	_check(_online.standing.get("me", {}).get("score") == base + 500, "naming oneself sends it")
 	_check(_online._pending.is_empty() and not _online._token.is_empty(), "and leaves a token for the next run")
 
+	_online.open_board()
+	await _settle()
+	_check(_online.board.top.any(func(row: Dictionary) -> bool: return row.name == rival), "the board shows it")
+	_online.close_board()
+
 	# Another device, to have someone to beat.
 	_reset()
 	_online.server = _url
+	_online.open_board()
+	await _settle()
+	_check(not _online.board.top.is_empty() and _online.board.me == null, "the board opens without a name")
+	_online.close_board()
 	_online.choose_name("DOT 1")
 	await _settle()
 	_check(_online.standing.has("me") and _online.standing.me == null, "a new player has no position")
