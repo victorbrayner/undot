@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyType" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+radius = 5
+color = Color(0.701961, 0.670588, 0.607843, 1)
+shade = Color(0.466667, 0.439216, 0.372549, 1)
+health = 3.0
+speed = 28.0
+damage = 8.0
+score = 25
+mass = 1.0
+unlock_time = 70.0
+weight = 3.0
+max_alive = 5
+spit_every = 2.8
+spit_speed = 72.0
+spit_damage = 9.0
+keep_distance = 90.0

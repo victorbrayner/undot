@@ -98,9 +98,11 @@ func _run() -> void:
 	# A medkit waits until it is needed.
 	var pickups: Node = main.get_node("Pickups")
 	var loot: Node = main.get_node("PickupSpawner")
+	# Naming the Pickup class here would compile the game before its autoloads exist.
+	var kinds: Dictionary = load("res://pickups/pickup.gd").Kind
 	var center: Vector2 = main.get_node("Arena").size / 2.0
 	player.health = player.max_health
-	loot.drop(Pickup.Kind.MEDKIT, center)
+	loot.drop(kinds.MEDKIT, center)
 	await _ticks(10)
 	_check(pickups.get_child_count() == 1, "a medkit is not wasted at full health")
 	player.health = 50.0
@@ -109,7 +111,7 @@ func _run() -> void:
 
 	# Powers.
 	player._mercy = 0.0
-	loot.drop(Pickup.Kind.SHIELD, center)
+	loot.drop(kinds.SHIELD, center)
 	await _ticks(10)
 	var health: float = player.health
 	player.take_damage(20.0)
@@ -118,14 +120,14 @@ func _run() -> void:
 	spawner.spawn(spawner.types[0])
 	var frozen: Node2D = main.get_node("Enemies").get_child(-1)
 	await _ticks(30)
-	loot.drop(Pickup.Kind.FREEZE, center)
+	loot.drop(kinds.FREEZE, center)
 	await _ticks(10)
 	var stopped := frozen.position
 	await _ticks(60)
 	_check(frozen.position.distance_to(stopped) < 0.5, "a freeze stops zombies")
 	frozen.position = center + Vector2(50, 0)
 	var kills_before: int = main.score
-	loot.drop(Pickup.Kind.BOMB, center)
+	loot.drop(kinds.BOMB, center)
 	await _ticks(10)
 	_check(not is_instance_valid(frozen) and main.score > kills_before, "a bomb kills zombies around")
 	_check(pickups.get_child_count() == 0, "bomb victims leave nothing behind")
@@ -147,8 +149,50 @@ func _run() -> void:
 		loot._since_drop = 99.0
 		loot.roll(center + Vector2(60, 0))
 		await _ticks(1)
-	var weapons_down := pickups.get_children().filter(func(p: Pickup) -> bool: return p.kind == Pickup.Kind.WEAPON)
+	var weapons_down := pickups.get_children().filter(func(p: Node) -> bool: return p.kind == kinds.WEAPON)
 	_check(weapons_down.size() == 1, "kills leave one weapon at a time")
+
+	# Spitters keep away and shoot; chargers stop, then dash.
+	var enemies: Node = main.get_node("Enemies")
+	for old in enemies.get_children() + pickups.get_children():
+		old.free()
+	player.max_health = 1e9
+	player.health = 1e9
+	player.position = center
+	var spitter: Node2D = await _place_enemy(main, "spitter", center + Vector2(80, 0))
+	var health_before: float = player.health
+	await _ticks(360)
+	_check(player.health < health_before, "spitters hurt from a distance")
+	_check(spitter.position.distance_to(center) > 50.0, "spitters keep their distance")
+	spitter.free()
+	var charger: Node2D = await _place_enemy(main, "charger", center + Vector2(85, 0))
+	var fastest := 0.0
+	var stood_still := false
+	for i in 300:
+		await _ticks(1)
+		fastest = maxf(fastest, charger.linear_velocity.length())
+		stood_still = stood_still or charger._windup > 0.0
+	_check(stood_still and fastest > 150.0, "chargers warn, then dash")
+	charger.free()
+
+	# The boss is announced, comes on time, holds hordes back and leaves supplies.
+	get_nodes_in_group("enemy_shots").map(func(shot: Node) -> void: shot.free())
+	spawner.set_physics_process(true)
+	spawner._held = 0.0
+	spawner._until_boss = 3.2
+	spawner._until_horde = 4.0
+	spawner._until_spawn = 1e9
+	await _ticks(30)
+	_check(main.get_node("Hud").boss_bar._warning > 0.0, "the boss is announced")
+	await _ticks(240)
+	var boss: Node2D = spawner._boss
+	_check(is_instance_valid(boss) and enemies.get_child_count() == 1, "the boss comes and hordes wait")
+	boss.take_damage(1e9)
+	await _ticks(5)
+	_check(pickups.get_child_count() == 2, "the boss leaves a weapon and a medkit")
+	spawner.set_physics_process(false)
+	for old in enemies.get_children() + pickups.get_children():
+		old.free()
 
 	# Every weapon fires, runs dry and falls back to the pistol.
 	player.max_health = 1e9
@@ -165,7 +209,7 @@ func _run() -> void:
 	for old in pickups.get_children():
 		old.free()
 	player.position = center
-	loot.drop(Pickup.Kind.WEAPON, center)
+	loot.drop(kinds.WEAPON, center)
 	await _ticks(10)
 	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
 
@@ -205,6 +249,15 @@ func _run() -> void:
 func _ticks(count: int) -> void:
 	for i in count:
 		await physics_frame
+
+
+func _place_enemy(main: Node, kind: String, at: Vector2) -> Node2D:
+	var enemy: Node2D = load("res://enemies/enemy.tscn").instantiate()
+	enemy.setup(load("res://enemies/types/%s.tres" % kind), main.get_node("Player"))
+	enemy.position = at
+	main.get_node("Spawner").spawned.emit(enemy)
+	await _ticks(1)
+	return enemy
 
 
 func _press(action: String) -> void:
