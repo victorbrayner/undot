@@ -4,6 +4,9 @@ extends Node2D
 enum State { TITLE, PLAYING, PAUSED, DYING, GAME_OVER }
 
 const DEATH_DELAY := 1.2
+const BOMB_RADIUS := 95.0
+const BOMB_DAMAGE := 30.0
+const FREEZE_TIME := 5.0
 
 ## After the first run, playing again skips the title.
 static var _seen_title := false
@@ -12,6 +15,7 @@ var score := 0
 
 var _state := State.TITLE
 
+@onready var combo: Combo = $Combo
 @onready var _player: Player = $Player
 @onready var _pickups: Node2D = $Pickups
 @onready var _enemies: Node2D = $Enemies
@@ -31,7 +35,8 @@ func _ready() -> void:
 	_player.gun.shot.connect(_on_shot)
 	_player.hurt.connect(_on_player_hurt)
 	_player.died.connect(_on_player_died)
-	_player.picked_up.connect(Sfx.play.bind(&"pickup"))
+	_player.picked_up.connect(_on_picked_up)
+	combo.changed.connect(_hud.show_combo)
 	_projectiles.child_entered_tree.connect(_on_projectile_added)
 	_spawner.spawned.connect(_on_enemy_spawned)
 	_spawner.horde_started.connect(Sfx.play.bind(&"horde"))
@@ -121,8 +126,35 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	_burst(enemy.position, enemy.type.color, 4 + enemy.type.radius)
 	if _state != State.PLAYING:
 		return
-	score += enemy.type.score
+	combo.add_kill()
+	score += enemy.type.score * combo.multiplier()
 	_hud.show_score(score)
+	if enemy.has_loot:
+		_pickup_spawner.roll(enemy.position)
+
+
+func _on_picked_up(pickup: Pickup) -> void:
+	Sfx.play(&"pickup")
+	if Pickup.NAMES.has(pickup.kind):
+		var text := FloatText.new()
+		text.text = Pickup.NAMES[pickup.kind]
+		text.at = _player.position
+		_effects.add_child(text)
+	match pickup.kind:
+		Pickup.Kind.BOMB:
+			var blast := Explosion.new()
+			blast.radius = BOMB_RADIUS
+			blast.damage = BOMB_DAMAGE
+			blast.loot = false
+			blast.is_wave = true
+			blast.position = _player.position
+			_projectiles.add_child(blast)
+		Pickup.Kind.FREEZE:
+			Sfx.play(&"freeze")
+			get_tree().call_group(Enemy.GROUP, &"freeze_for", FREEZE_TIME)
+			_spawner.hold(FREEZE_TIME)
+		Pickup.Kind.SHIELD:
+			Sfx.play(&"shield")
 
 
 func _burst(at: Vector2, color: Color, amount: int) -> void:
@@ -135,6 +167,7 @@ func _burst(at: Vector2, color: Color, amount: int) -> void:
 
 func _on_player_hurt() -> void:
 	Sfx.play(&"hurt")
+	combo.lose_level()
 	_camera.shake(3.0)
 	for pad in Input.get_connected_joypads():
 		Input.start_joy_vibration(pad, 0.4, 0.6, 0.15)
@@ -147,7 +180,7 @@ func _on_player_died() -> void:
 	_arena.splat(_player.position, 9)
 	_burst(_player.position, Color("86b4c2"), 24)
 	_spawner.set_physics_process(false)
-	_pickup_spawner.set_physics_process(false)
+	combo.set_physics_process(false)
 	await get_tree().create_timer(DEATH_DELAY).timeout
 	_state = State.GAME_OVER
 	_hud.hide()

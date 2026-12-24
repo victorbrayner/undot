@@ -17,8 +17,13 @@ PALETTE = {
     "o": "b07a45",  # orange
     "g": "6f7d57",  # olive
     "+": "c9c3b0",  # bone white
+    "b": "5f8a96",  # cold blue
+    "i": "a9cfd6",  # ice
+    "k": "66707a",  # iron
 }
 
+# Lying on the ground, but not weapons.
+PICKUPS = ("medkit", "bomb", "freeze", "shield")
 ICONS = {
     "pistol": """
         ########
@@ -67,6 +72,38 @@ ICONS = {
         +rrrrrrr+
         +++rrr+++
         +++++++++
+    """,
+    "bomb": """
+        ......oo.
+        .....w.o.
+        ..kkkw...
+        .kkkkkk..
+        kk-kkkkk.
+        k-kkkkkk.
+        kkkkkkkk.
+        .kkkkkk..
+        ..kkkk...
+    """,
+    "freeze": """
+        ....i....
+        .i..i..i.
+        ..i.i.i..
+        ...bib...
+        iiiiiiiii
+        ...bib...
+        ..i.i.i..
+        .i..i..i.
+        ....i....
+    """,
+    "shield": """
+        iiiiiiiii
+        ibbbibbbi
+        ibbbibbbi
+        iiiiiiiii
+        ibbbibbbi
+        .ibbibbi.
+        ..ibibi..
+        ...iii...
     """,
 }
 
@@ -180,7 +217,7 @@ def write_png(path: Path, pixels: list[list[bytes]]) -> None:
 
 if __name__ == "__main__":
     for name, art in ICONS.items():
-        folder = "pickups" if name == "medkit" else "weapons/icons"
+        folder = "pickups/icons" if name in PICKUPS else "weapons/icons"
         write_png(ROOT / folder / f"{name}.png", render(art))
     write_png(ROOT / "ui/font.png", render_font())
     write_png(ROOT / "icon.png", render_app_icon())

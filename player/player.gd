@@ -6,10 +6,13 @@ extends CharacterBody2D
 signal health_changed(health: float, max_health: float)
 signal hurt
 signal died
-signal picked_up
+signal picked_up(pickup: Pickup)
 
 const MOVE_DEADZONE := 0.15
 const AIM_DEADZONE := 0.25
+const SHIELD_COLOR := Color("a9cfd6")
+## The shield blinks when about to end.
+const SHIELD_WARNING := 2.0
 
 @export var radius := 6.0
 @export var speed := 70.0
@@ -23,6 +26,7 @@ var health := max_health
 var _mercy := 0.0
 ## Strongest hit taken during the current protection.
 var _mercy_hit := 0.0
+var _shield := 0.0
 var _mouse_firing := false
 
 @onready var gun: Gun = $Gun
@@ -38,7 +42,7 @@ func is_alive() -> bool:
 
 
 func take_damage(amount: float) -> void:
-	if not is_alive():
+	if not is_alive() or _shield > 0.0:
 		return
 	if _mercy == 0.0:
 		_mercy = mercy_time
@@ -60,6 +64,16 @@ func heal(amount: float) -> void:
 	health_changed.emit(health, max_health)
 
 
+func raise_shield(seconds: float) -> void:
+	_shield = seconds
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _shield > SHIELD_WARNING or fmod(_shield, 0.3) > 0.12:
+		draw_arc(Vector2.ZERO, radius + 4.0, 0.0, TAU, 32, SHIELD_COLOR, 1.0)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Godot emulates mouse clicks from touches; those must not fire.
 	var click := event as InputEventMouseButton
@@ -74,6 +88,10 @@ func _physics_process(delta: float) -> void:
 
 	_mercy = maxf(_mercy - delta, 0.0)
 	_body.visible = _mercy == 0.0 or fmod(_mercy, 0.13) < 0.08
+
+	if _shield > 0.0:
+		_shield = maxf(_shield - delta, 0.0)
+		queue_redraw()
 
 	var aim := _aim_direction()
 	_body.face(aim if aim != Vector2.ZERO else velocity)

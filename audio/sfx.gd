@@ -17,6 +17,8 @@ const SOUNDS := {
 	&"death": preload("res://audio/death.wav"),
 	&"pickup": preload("res://audio/pickup.wav"),
 	&"horde": preload("res://audio/horde.wav"),
+	&"freeze": preload("res://audio/freeze.wav"),
+	&"shield": preload("res://audio/shield.wav"),
 }
 
 var _voices: Array[AudioStreamPlayer] = []

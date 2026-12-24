@@ -24,6 +24,7 @@ var elapsed := 0.0
 
 var _until_spawn := 0.6
 var _until_horde := 40.0
+var _held := 0.0
 
 
 func _ready() -> void:
@@ -32,8 +33,16 @@ func _ready() -> void:
 		PixelDisc.prepare(type.radius, type.color, type.shade)
 
 
+## Keeps new zombies out for a while. The clock goes on.
+func hold(seconds: float) -> void:
+	_held = seconds
+
+
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	if _held > 0.0:
+		_held -= delta
+		return
 	_until_spawn -= delta
 	if _until_spawn <= 0.0:
 		_until_spawn += interval()
