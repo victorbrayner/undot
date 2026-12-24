@@ -19,6 +19,7 @@ var _showing_help := false
 
 @onready var _title: Label = %Title
 @onready var _body: Label = %Body
+@onready var _version: Label = %Version
 @onready var _main_button: Button = %MainButton
 @onready var _language: OptionRow = %Language
 @onready var _rate: OptionRow = %Rate
@@ -26,6 +27,8 @@ var _showing_help := false
 
 
 func _ready() -> void:
+	# The test site adds the commit, see .github/workflows/web.yml.
+	_version.text = "V" + str(ProjectSettings.get_setting("application/config/version")).to_upper()
 	_main_button.pressed.connect(_confirm)
 	_language.pressed.connect(Settings.switch_language)
 	_rate.pressed.connect(_switch_rate)

@@ -1,0 +1,18 @@
+# Versões
+
+O que muda para quem joga. Cada seção vira o texto da release de mesmo número.
+
+## 0.1.1
+
+- O número da versão aparece no canto dos menus.
+
+## 0.1.0
+
+A primeira versão fechada: um arcade de sobrevivência, em busca do recorde.
+
+- **Um ponto contra hordas de pontos zumbis**, em uma arena que muda de cor a cada partida.
+- **Seis armas:** pistola, submetralhadora, escopeta, lança-chamas, rifle e lançador. A escopeta e as explosões anulam os tiros inimigos.
+- **Seis tipos de zumbi**, dos comuns aos que cospem, investem ou aguentam muito, e um chefe a partir dos 3 minutos.
+- **Itens:** kit médico, bomba, gelo e escudo caem dos zumbis, e os mais difíceis soltam mais. As armas também surgem com o tempo.
+- **Combo** de até x5, que cai com o tempo e a cada golpe sofrido.
+- **Joga no celular, no teclado e mouse ou no controle**, em português e inglês, a 60 ou 120 Hz.

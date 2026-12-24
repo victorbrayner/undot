@@ -60,6 +60,11 @@ func _run() -> void:
 	for weapon: Resource in main.get_node("PickupSpawner").weapons:
 		_check(not portuguese.get_message(weapon.display_name).is_empty(), "%s is translated" % weapon.display_name)
 	settings.language = "en"
+	var version: String = main.get_node("Menu/Version").text
+	_check(version.length() > 1, "the menus show the version")
+	for letter in version + "-DEV 0123456789ABCDEF":
+		if not font.has_char(letter.unicode_at(0)):
+			_check(false, "the font can draw %s in the version" % letter)
 
 	# Zombies walk in and reach an idle player.
 	spawner.spawn(spawner.types[0])
