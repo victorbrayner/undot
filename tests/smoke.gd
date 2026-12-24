@@ -287,6 +287,12 @@ func _run() -> void:
 		await _ticks(3)
 		_check((main.score > score_before) == (size == 20), "a crowd of %d %s" % [size, "pays" if size == 20 else "does not pay"])
 	_check(spawner._held > 0.0, "and gives a respite")
+	loot.drop(kinds.SHIELD, main._player.position)
+	await _ticks(3)
+	var words := get_nodes_in_group(&"float_texts")
+	var banner: Label = words.filter(func(word: Label) -> bool: return word.is_banner)[0]
+	_check(words.size() > 1 and words.all(func(word: Label) -> bool:
+		return word == banner or not word.covered().intersects(banner.covered())), "other words stay out of its way")
 	spawner._held = 0.0
 	for old in pickups.get_children():
 		old.free()
