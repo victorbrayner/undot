@@ -11,13 +11,14 @@ const OUTLINE := Color("141617")
 const DROP_SHADOW := Color(0, 0, 0, 0.25)
 ## Distinct angles in a full turn.
 const STEPS := 32
-## Spots as (x, y, radius), facing right, on a disc of radius 1.
-const FRONT_SPOT := Vector3(0.6, 0.0, 0.32)
+## Spots as (x, y, radius), facing right, on a disc of radius 1. They stay clear of the
+## outline: touching it would dent the circle.
+const FRONT_SPOT := Vector3(0.5, 0.0, 0.32)
 const BACK_SPOTS: Array[Vector3] = [
-	Vector3(-0.53, -0.27, 0.22), Vector3(-0.33, 0.48, 0.2), Vector3(0.03, -0.6, 0.15),
+	Vector3(-0.5, -0.25, 0.2), Vector3(-0.3, 0.45, 0.18), Vector3(0.03, -0.55, 0.14),
 ]
-## Spots stay inside this fraction of the radius, clear of the outline.
-const SPOT_REACH := 0.87
+## Smaller discs only have room for one dark spot.
+const DETAILED_RADIUS := 5
 
 @export_range(1, 32) var radius: int = 5:
 	set(value):
@@ -35,6 +36,7 @@ const SPOT_REACH := 0.87
 @export var turn_speed := 28.0
 
 static var _textures := {}
+static var _balls := {}
 
 var _angle := 0.0
 var _target := 0.0
@@ -90,32 +92,43 @@ static func _texture(r: int, fill: Color, dark: Color, step: int) -> ImageTextur
 
 
 static func _bake(r: int, fill: Color, dark: Color, angle: float) -> Image:
-	var center := Vector2i.ONE * (r + 3)
-	var image := Image.create_empty(center.x * 2 + 1, center.y * 2 + 1, false, Image.FORMAT_RGBA8)
-	fill_disc(image, center + Vector2i(1, 2), r + 1, DROP_SHADOW)
-	fill_disc(image, center, r + 1, OUTLINE)
-	fill_disc(image, center, r, dark)
-	fill_disc(image, center - Vector2i.ONE, r - 1, fill)
-	_paint_spot(image, center, r, angle, FRONT_SPOT, fill.lightened(0.5))
-	for spot in BACK_SPOTS:
+	var image := _ball(r, fill, dark).duplicate() as Image
+	var center := Vector2(image.get_size() / 2)
+	for spot in BACK_SPOTS.slice(0, 1 if r < DETAILED_RADIUS else BACK_SPOTS.size()):
 		_paint_spot(image, center, r, angle, spot, dark.darkened(0.27))
+	_paint_spot(image, center, r, angle, FRONT_SPOT, fill.lightened(0.5))
 	return image
 
 
+## What does not turn: shadow, outline and shading. Shared by every angle.
+static func _ball(r: int, fill: Color, dark: Color) -> Image:
+	var key := [r, fill, dark]
+	if not _balls.has(key):
+		var image := Image.create_empty(r * 2 + 9, r * 2 + 9, false, Image.FORMAT_RGBA8)
+		var center := Vector2(image.get_size() / 2)
+		var edge := r + 0.5
+		var light := Vector2.ONE * -(0.09 * r + 0.3)
+		paint_disc(image, center + Vector2(0, 2), edge + 0.8, DROP_SHADOW)
+		paint_disc(image, center, edge + 1.0, OUTLINE)
+		paint_disc(image, center, edge, dark)
+		# Touches the edge on the lit side, leaving a crescent of shade on the other.
+		paint_disc(image, center + light, edge - light.length(), fill)
+		_balls[key] = image
+	return _balls[key]
+
+
 static func _paint_spot(
-		image: Image, center: Vector2i, r: int, angle: float, spot: Vector3, paint: Color) -> void:
-	var middle := Vector2(spot.x, spot.y).rotated(angle) * r
-	var size := maxf(spot.z * r, 0.75)
-	var reach := ceili(size)
-	for y in range(-reach, reach + 1):
-		for x in range(-reach, reach + 1):
-			var pixel := Vector2i(middle.round()) + Vector2i(x, y)
-			if pixel.length() <= r * SPOT_REACH and middle.distance_to(pixel) <= size:
-				image.set_pixelv(center + pixel, paint)
+		image: Image, center: Vector2, r: int, angle: float, spot: Vector3, paint: Color) -> void:
+	paint_disc(image, center + Vector2(spot.x, spot.y).rotated(angle) * r, maxf(spot.z * r, 0.8), paint)
 
 
-## Fills a circle made of horizontal 1px rows, replacing whatever was there.
-static func fill_disc(image: Image, center: Vector2i, r: int, fill: Color) -> void:
-	for y in range(-r, r + 1):
-		var half := int(sqrt((r + 0.4) * (r + 0.4) - y * y))
-		image.fill_rect(Rect2i(center.x - half, center.y + y, half * 2 + 1, 1), fill)
+## Fills a circle, blending the pixels its edge crosses by how much of them it covers.
+## With hard edges, circles this small look like octagons.
+static func paint_disc(image: Image, center: Vector2, r: float, paint: Color) -> void:
+	var from := Vector2i((center - Vector2.ONE * r).floor())
+	var to := Vector2i((center + Vector2.ONE * r).ceil())
+	for y in range(from.y, to.y + 1):
+		for x in range(from.x, to.x + 1):
+			var cover := clampf(r - center.distance_to(Vector2(x, y)) + 0.5, 0.0, 1.0)
+			if cover > 0.0:
+				image.set_pixel(x, y, image.get_pixel(x, y).blend(Color(paint, paint.a * cover)))

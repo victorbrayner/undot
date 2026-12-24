@@ -1,11 +1,14 @@
 class_name Hud
 extends CanvasLayer
 ## What the player reads during a run. It only displays; the run lives in main.gd.
+##
+## Everything sits on three rows of 7 px, the height of a capital, starting at y = 11, 22
+## and 33. Labels start 1 px above their row, since glyphs have an empty line on top.
 
 signal pause_pressed
 
 ## Arena rows covered by the HUD. It fades while the player is up there.
-const COVERED_HEIGHT := 38.0
+const COVERED_HEIGHT := 42.0
 const FADED := 0.3
 ## Keeps the text out of the rounded corners of phones.
 const CORNER_MARGIN := Vector2(10, 3)

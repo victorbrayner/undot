@@ -4,7 +4,7 @@ extends Control
 const COLORS: Array[Color] = [
 	Color("8f8b7d"), Color("d8cd9c"), Color("c9a35c"), Color("bd8246"), Color("b5573f"),
 ]
-const BAR := Vector2(24, 2)
+const BAR := Rect2(4, 3, 24, 3)
 
 var _multiplier := 1
 var _progress := 0.0
@@ -22,6 +22,6 @@ func show_combo(multiplier: int, progress: float) -> void:
 
 
 func _draw() -> void:
-	var at := Vector2(size.x - BAR.x - 1.0, 11.0)
-	draw_rect(Rect2(at - Vector2.ONE, BAR + Vector2.ONE * 2.0), PixelDisc.OUTLINE)
-	draw_rect(Rect2(at, Vector2(roundf(BAR.x * _progress), BAR.y)), COLORS[_multiplier - 1])
+	draw_rect(BAR.grow(1.0), PixelDisc.OUTLINE)
+	var filled := Vector2(roundf(BAR.size.x * _progress), BAR.size.y)
+	draw_rect(Rect2(BAR.position, filled), COLORS[_multiplier - 1])

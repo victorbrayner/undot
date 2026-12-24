@@ -7,7 +7,7 @@ extends Control
 
 signal pressed
 
-const ICON_POSITION := Vector2(24, 30)
+const ICON_POSITION := Vector2(24, 31)
 
 
 func _input(event: InputEvent) -> void:
