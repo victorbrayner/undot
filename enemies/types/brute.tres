@@ -12,5 +12,6 @@ speed = 34.0
 damage = 15.0
 score = 30
 mass = 3.0
+loot = 2.0
 unlock_time = 45.0
 weight = 3.0

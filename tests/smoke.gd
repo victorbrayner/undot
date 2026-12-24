@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless smoke test. Run it with:
-##   godot --headless --fixed-fps 60 --quit-after 5000 --path . -s res://tests/smoke.gd
+##   godot --headless --fixed-fps 60 --quit-after 16000 --path . -s res://tests/smoke.gd
 
 var _failures := 0
 
@@ -28,6 +28,7 @@ func _run() -> void:
 	var spawner: Node = main.get_node("Spawner")
 	# Random zombies would make the checks below depend on luck.
 	spawner.set_physics_process(false)
+	main.get_node("PickupSpawner").set_physics_process(false)
 	await _ticks(5)
 
 	# The title holds the game until something is pressed.
@@ -76,6 +77,8 @@ func _run() -> void:
 	_check(absf(angle_difference(facing, aimed)) < 0.5, "the player turns towards the aim")
 	_aim(Vector2.ZERO)
 	_check(main.score >= 10, "shooting a zombie scores")
+	for old in main.get_node("Pickups").get_children():
+		old.free()
 
 	# Without aiming, the player faces where it walks.
 	Input.action_press("move_down")
@@ -90,6 +93,152 @@ func _run() -> void:
 	player.take_damage(10.0)
 	player.take_damage(10.0)
 	_check(player.health == player.max_health - 10.0, "mercy time blocks back-to-back hits")
+	player.take_damage(25.0)
+	_check(player.health == player.max_health - 25.0, "a stronger hit still counts for the difference")
+
+	# A medkit waits until it is needed.
+	var pickups: Node = main.get_node("Pickups")
+	var loot: Node = main.get_node("PickupSpawner")
+	# Naming the Pickup class here would compile the game before its autoloads exist.
+	var kinds: Dictionary = load("res://pickups/pickup.gd").Kind
+	var center: Vector2 = main.get_node("Arena").size / 2.0
+	player.health = player.max_health
+	loot.drop(kinds.MEDKIT, center)
+	await _ticks(10)
+	_check(pickups.get_child_count() == 1, "a medkit is not wasted at full health")
+	player.health = 50.0
+	await _ticks(5)
+	_check(player.health > 50.0 and pickups.get_child_count() == 0, "a medkit heals a hurt player")
+
+	# Powers.
+	player._mercy = 0.0
+	loot.drop(kinds.SHIELD, center)
+	await _ticks(10)
+	var health: float = player.health
+	player.take_damage(20.0)
+	_check(player.health == health, "a shield blocks damage")
+	player._shield = 0.0
+	spawner.spawn(spawner.types[0])
+	var frozen: Node2D = main.get_node("Enemies").get_child(-1)
+	await _ticks(30)
+	loot.drop(kinds.FREEZE, center)
+	await _ticks(10)
+	var stopped := frozen.position
+	await _ticks(60)
+	_check(frozen.position.distance_to(stopped) < 0.5, "a freeze stops zombies")
+	frozen.position = center + Vector2(50, 0)
+	var kills_before: int = main.score
+	loot.drop(kinds.BOMB, center)
+	await _ticks(10)
+	_check(not is_instance_valid(frozen) and main.score > kills_before, "a bomb kills zombies around")
+	_check(pickups.get_child_count() == 0, "bomb victims leave nothing behind")
+
+	# Kills in a row multiply the score; a hit costs a level and time wears it down.
+	var combo: Node = main.combo
+	combo._kills = 0.0
+	for i in 25:
+		combo.add_kill()
+	_check(combo.multiplier() == 3, "a combo raises the multiplier")
+	player._mercy = 0.0
+	player.take_damage(1.0)
+	_check(combo.multiplier() == 2, "a hit costs a level of the combo")
+	await _ticks(600)
+	_check(combo.multiplier() == 1, "the combo wears down")
+
+	# Kills eventually leave a weapon for an unarmed player.
+	for i in 200:
+		loot._since_drop = 99.0
+		loot.roll(center + Vector2(60, 0))
+		await _ticks(1)
+	var weapons_down := pickups.get_children().filter(func(p: Node) -> bool: return p.kind == kinds.WEAPON)
+	_check(weapons_down.size() == 1, "kills leave one weapon at a time")
+
+	# Tougher zombies leave more.
+	var left := { 1.0: 0, 6.0: 0 }
+	for generosity: float in left:
+		for i in 200:
+			for old in pickups.get_children():
+				old.free()
+			loot._since_drop = 99.0
+			loot.roll(center + Vector2(60, 0), generosity)
+			await _ticks(1)
+			left[generosity] += pickups.get_child_count()
+	_check(left[6.0] > left[1.0] * 1.5, "tougher zombies leave more")
+	_check(load("res://enemies/types/giant.tres").loot > load("res://enemies/types/common.tres").loot, "giants are generous")
+
+	# Weapons also come with time, even with one from a kill on the ground.
+	for old in pickups.get_children():
+		old.free()
+	loot.drop(kinds.WEAPON, center + Vector2(60, 0))
+	loot._until_weapon = 0.05
+	loot.set_physics_process(true)
+	await _ticks(10)
+	loot.set_physics_process(false)
+	_check(pickups.get_child_count() == 2 and pickups.get_child(1).timed, "weapons come with time")
+	_check(pickups.get_child(1).position.distance_to(player.position) > 40.0, "they land away from the player")
+
+	# Spitters keep away and shoot; chargers stop, then dash.
+	var enemies: Node = main.get_node("Enemies")
+	for old in enemies.get_children() + pickups.get_children():
+		old.free()
+	player.max_health = 1e9
+	player.health = 1e9
+	player.position = center
+	var spitter: Node2D = await _place_enemy(main, "spitter", center + Vector2(80, 0))
+	var health_before: float = player.health
+	await _ticks(360)
+	_check(player.health < health_before, "spitters hurt from a distance")
+	_check(spitter.position.distance_to(center) > 50.0, "spitters keep their distance")
+	spitter.free()
+	var charger: Node2D = await _place_enemy(main, "charger", center + Vector2(85, 0))
+	var fastest := 0.0
+	var stood_still := false
+	for i in 300:
+		await _ticks(1)
+		fastest = maxf(fastest, charger.linear_velocity.length())
+		stood_still = stood_still or charger._windup > 0.0
+	_check(stood_still and fastest > 150.0, "chargers warn, then dash")
+	charger.free()
+
+	# The boss is announced, comes on time, holds hordes back and leaves supplies.
+	get_nodes_in_group("enemy_shots").map(func(shot: Node) -> void: shot.free())
+	spawner.set_physics_process(true)
+	spawner._held = 0.0
+	spawner._until_boss = 3.2
+	spawner._until_horde = 4.0
+	spawner._until_spawn = 1e9
+	await _ticks(30)
+	_check(main.get_node("Hud").boss_bar._warning > 0.0, "the boss is announced")
+	await _ticks(240)
+	var boss: Node2D = spawner._boss
+	_check(is_instance_valid(boss) and enemies.get_child_count() == 1, "the boss comes and hordes wait")
+	boss.take_damage(1e9)
+	await _ticks(5)
+	_check(pickups.get_child_count() == 2, "the boss leaves a weapon and a medkit")
+	spawner.set_physics_process(false)
+	for old in enemies.get_children() + pickups.get_children():
+		old.free()
+
+	# Shotgun pellets and explosions take enemy shots down; other weapons do not.
+	for kind: String in ["pistol", "smg", "flamethrower", "rifle", "shotgun", "launcher"]:
+		player.position = center
+		player.gun.equip(load("res://weapons/types/%s.tres" % kind))
+		if kind == "launcher":
+			await _place_enemy(main, "giant", center + Vector2(60, 0))
+		var shot: Node2D = load("res://enemies/enemy_shot.tscn").instantiate()
+		# Close enough for the shotgun's random spread not to miss it.
+		shot.position = center + Vector2(45 if kind == "launcher" else 20, 0)
+		main.get_node("Projectiles").add_child(shot)
+		_aim(Vector2.RIGHT)
+		await _ticks(40)
+		_aim(Vector2.ZERO)
+		var cleared := not is_instance_valid(shot)
+		_check(cleared == (kind in ["shotgun", "launcher"]), "%s %s enemy shots" % [kind, "clears" if cleared else "ignores"])
+		if not cleared:
+			shot.free()
+		for old in enemies.get_children() + pickups.get_children():
+			old.free()
+	player.gun.equip(player.gun.default_weapon)
 
 	# Every weapon fires, runs dry and falls back to the pistol.
 	player.max_health = 1e9
@@ -103,12 +252,11 @@ func _run() -> void:
 		_check(player.gun.weapon == pistol, "%s runs out of ammo" % weapon.display_name)
 
 	# Walking over a pickup equips it.
-	var pickups: Node = main.get_node("Pickups")
 	for old in pickups.get_children():
 		old.free()
-	main.get_node("PickupSpawner").drop(main.get_node("PickupSpawner").weapons[0])
-	player.position = pickups.get_child(0).position
-	await _ticks(5)
+	player.position = center
+	loot.drop(kinds.WEAPON, center)
+	await _ticks(10)
 	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
 
 	# Both rates run the game at the same speed. Uses the pistol, away from pickups.
@@ -147,6 +295,15 @@ func _run() -> void:
 func _ticks(count: int) -> void:
 	for i in count:
 		await physics_frame
+
+
+func _place_enemy(main: Node, kind: String, at: Vector2) -> Node2D:
+	var enemy: Node2D = load("res://enemies/enemy.tscn").instantiate()
+	enemy.setup(load("res://enemies/types/%s.tres" % kind), main.get_node("Player"))
+	enemy.position = at
+	main.get_node("Spawner").spawned.emit(enemy)
+	await _ticks(1)
+	return enemy
 
 
 func _press(action: String) -> void:

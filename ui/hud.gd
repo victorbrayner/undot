@@ -1,11 +1,14 @@
 class_name Hud
 extends CanvasLayer
 ## What the player reads during a run. It only displays; the run lives in main.gd.
+##
+## Everything sits on three rows of 7 px, the height of a capital, starting at y = 11, 22
+## and 33. Labels start 1 px above their row, since glyphs have an empty line on top.
 
 signal pause_pressed
 
 ## Arena rows covered by the HUD. It fades while the player is up there.
-const COVERED_HEIGHT := 38.0
+const COVERED_HEIGHT := 42.0
 const FADED := 0.3
 ## Keeps the text out of the rounded corners of phones.
 const CORNER_MARGIN := Vector2(10, 3)
@@ -17,6 +20,8 @@ var _player: Player
 @onready var _weapon: Label = %Weapon
 @onready var _time: Label = %Time
 @onready var _score: Label = %Score
+@onready var _combo: Control = %Combo
+@onready var boss_bar: Control = %BossBar
 
 
 func _ready() -> void:
@@ -54,6 +59,10 @@ func show_time(seconds: float) -> void:
 
 func show_score(score: int) -> void:
 	_score.text = str(score)
+
+
+func show_combo(multiplier: int, progress: float) -> void:
+	_combo.show_combo(multiplier, progress)
 
 
 static func format_time(seconds: float) -> String:
