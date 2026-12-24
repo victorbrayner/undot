@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/option_row.gd" id="3"]
 [ext_resource type="Script" path="res://ui/name_entry.gd" id="4"]
 [ext_resource type="Script" path="res://ui/board_screen.gd" id="5"]
+[ext_resource type="Script" path="res://ui/tiny_text.gd" id="6"]
 
 [node name="Menu" type="CanvasLayer"]
 process_mode = 3
@@ -17,9 +18,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.055, 0.065, 0.07, 0.72)
 
-[node name="Version" type="Label" parent="."]
+[node name="Version" type="Control" parent="."]
 unique_name_in_owner = true
-auto_translate_mode = 2
+mouse_filter = 2
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -30,9 +31,7 @@ offset_right = -16.0
 offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
-theme = ExtResource("2")
-theme_override_colors/font_color = Color(0.788, 0.765, 0.69, 0.45)
-horizontal_alignment = 2
+script = ExtResource("6")
 
 [node name="Column" type="VBoxContainer" parent="."]
 unique_name_in_owner = true

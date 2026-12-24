@@ -21,10 +21,11 @@ var _guard := 0.0
 var _body_text := Callable()
 var _showing_help := false
 var _is_short := false
+var _can_go_back := false
 
 @onready var _title: Label = %Title
 @onready var _body: Label = %Body
-@onready var _version: Label = %Version
+@onready var _version: TinyText = %Version
 @onready var _main_button: Button = %MainButton
 @onready var _options: GridContainer = %Options
 @onready var _name: OptionRow = %Name
@@ -54,8 +55,11 @@ func _ready() -> void:
 
 ## `body` returns the text in the current language, and runs again when that or the leaderboard
 ## changes. `is_short` leaves the preferences out, to make room for a longer body.
-func open(title: String, body: Callable, action: String, is_short := false) -> void:
+## `can_go_back` lets the back button do the same as the main one.
+func open(title: String, body: Callable, action: String, is_short := false,
+		can_go_back := false) -> void:
 	_is_short = is_short
+	_can_go_back = can_go_back
 	_title.text = title
 	_body_text = body
 	_main_button.text = action
@@ -83,7 +87,7 @@ func _input(event: InputEvent) -> void:
 	if _guard > 0.0:
 		if event.is_pressed():
 			get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pause"):
+	elif event.is_action_pressed("pause") or _can_go_back and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_confirm()
 
@@ -121,6 +125,8 @@ func _arrange_options() -> void:
 	_options.columns = 2 if is_wide else 1
 	for row: Control in rows:
 		row.custom_minimum_size.x = NARROW_ROW_WIDTH if is_wide else ROW_WIDTH
+	# With two columns, Godot would go down to the second one.
+	_main_button.focus_neighbor_bottom = _main_button.get_path_to(rows[0]) if not rows.is_empty() else ^""
 
 
 func _ask_name() -> void:
