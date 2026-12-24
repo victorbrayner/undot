@@ -10,7 +10,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	# The checks below count ticks, so ignore any rate saved on this machine.
+	# Autoloads load the saved preferences on their first frame. Wait for that, then replace
+	# them: the checks below must not depend on this machine.
+	await process_frame
 	var settings: Node = root.get_node("Settings")
 	settings.path = "user://smoke_settings.cfg"
 	settings.tick_rate = 60
@@ -83,6 +85,8 @@ func _run() -> void:
 	player.position = main.get_node("Arena").size / 2.0
 
 	# Being touched hurts, with a pause between hits.
+	player.health = player.max_health
+	player._mercy = 0.0
 	player.take_damage(10.0)
 	player.take_damage(10.0)
 	_check(player.health == player.max_health - 10.0, "mercy time blocks back-to-back hits")
