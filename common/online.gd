@@ -27,6 +27,8 @@ var player_name := ""
 var status := Status.IDLE
 ## The answer about the last run: "me" and "above" are board rows, or null.
 var standing := {}
+## What the leaderboard screen shows: "top" and "me". Empty until the server answers.
+var board := {}
 
 ## Identifies the player to the server. Whoever has it can change their scores.
 var _key := ""
@@ -41,6 +43,8 @@ var _pending := {}
 var _best := 0
 
 var _wants_standing := false
+var _wants_board := false
+var _is_board_open := false
 var _working := false
 var _retry := FIRST_RETRY
 var _http := HTTPRequest.new()
@@ -86,6 +90,18 @@ func finish_run(score: int, seconds: int, kills: int, input: String) -> void:
 	_work_now()
 
 
+func open_board() -> void:
+	board = {}
+	_is_board_open = true
+	_wants_board = true
+	_work_now()
+
+
+func close_board() -> void:
+	_is_board_open = false
+	_wants_board = false
+
+
 func _work_now() -> void:
 	_retry = FIRST_RETRY
 	status = Status.IDLE
@@ -103,7 +119,7 @@ func _work() -> void:
 		if not player_name.is_empty():
 			_show_status(Status.SENDING)
 		var wait := _seconds_until_token_fits()
-		if wait > 0.0:
+		if wait > 0.0 and not _wants_board:
 			_working = false
 			_timer.start(wait)
 			return
@@ -119,7 +135,7 @@ func _work() -> void:
 
 
 func _has_work() -> bool:
-	return _needs_token() or not player_name.is_empty() and (
+	return _wants_board or _needs_token() or not player_name.is_empty() and (
 			_known_name != player_name or not _pending.is_empty() or _wants_standing)
 
 
@@ -137,6 +153,8 @@ func _seconds_until_token_fits() -> float:
 
 ## Returns false when it is worth trying again later.
 func _next_step() -> bool:
+	if _wants_board:
+		return await _ask_standing()
 	if _needs_token():
 		var answer := await _call(HTTPClient.METHOD_POST, "/v1/runs", {"season": season})
 		if answer.code == 200:
@@ -187,6 +205,7 @@ func _send_run() -> bool:
 		[200, _]:
 			_best = maxi(_best, int(sent.score))
 			_show_standing(answer.body)
+			_wants_board = _is_board_open
 		[403, "run_expired"]:
 			sent.erase("run")
 			_save()
@@ -207,6 +226,8 @@ func _send_run() -> bool:
 func _ask_standing() -> bool:
 	var answer := await _call(HTTPClient.METHOD_GET, "/v1/seasons/" + season)
 	if answer.code == 200:
+		board = answer.body
+		_wants_board = false
 		_show_standing(answer.body)
 	return answer.code == 200 or _forgot_player(answer)
 

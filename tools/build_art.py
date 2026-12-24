@@ -1,4 +1,4 @@
-"""Draws the pickup icons, the font and the app icon as PNG files. Needs only the Python standard library.
+"""Draws the pickup and input icons, the font and the app icon as PNG files. Needs only the Python standard library.
 
 Usage: python tools/build_art.py
 """
@@ -24,7 +24,36 @@ PALETTE = {
 
 # Lying on the ground, but not weapons.
 PICKUPS = ("medkit", "bomb", "freeze", "shield")
+# How each player on the leaderboard aimed.
+INPUTS = ("touch", "gamepad", "mouse")
 ICONS = {
+    "touch": """
+        ...+.....
+        ...+.....
+        ...+++++.
+        .+.+++++.
+        .+++++++.
+        ..++++++.
+        ...++++..
+    """,
+    "gamepad": """
+        .........
+        .+++++++.
+        ++-+++#++
+        +---+++++
+        ++-+++#++
+        +++...+++
+        ++.....++
+    """,
+    "mouse": """
+        ..++.++..
+        ..++.++..
+        ..++.++..
+        ..-----..
+        ..+++++..
+        ..+++++..
+        ...+++...
+    """,
     "pistol": """
         ########
         #######-
@@ -218,7 +247,8 @@ def write_png(path: Path, pixels: list[list[bytes]]) -> None:
 
 if __name__ == "__main__":
     for name, art in ICONS.items():
-        folder = "pickups/icons" if name in PICKUPS else "weapons/icons"
+        folder = ("pickups/icons" if name in PICKUPS else "ui/inputs" if name in INPUTS
+                  else "weapons/icons")
         write_png(ROOT / folder / f"{name}.png", render(art))
     write_png(ROOT / "ui/font.png", render_font())
     write_png(ROOT / "icon.png", render_app_icon())

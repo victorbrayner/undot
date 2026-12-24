@@ -149,3 +149,18 @@ msgstr "FALTAM %d PARA %s"
 
 msgid "TIED WITH %s"
 msgstr "EMPATE COM %s"
+
+msgid "LEADERBOARD"
+msgstr "PLACAR"
+
+msgid "TOP 10"
+msgstr "TOP 10"
+
+msgid "BEST OF VERSION %s"
+msgstr "MELHORES DA VERSÃO %s"
+
+msgid "NOBODY YET. BE THE FIRST!"
+msgstr "NINGUÉM AINDA. SEJA O PRIMEIRO!"
+
+msgid "NO CONNECTION"
+msgstr "SEM CONEXÃO"
