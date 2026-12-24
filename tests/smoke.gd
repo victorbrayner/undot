@@ -40,10 +40,19 @@ func _run() -> void:
 	settings.language = "en"
 	DirAccess.remove_absolute(settings.path)
 	await _press("ui_up")
-	await _press("ui_accept")
-	_check(not paused, "the main button starts the run")
+	# With the buttons themselves: Godot does not tie A to accepting on its own.
+	await _press_button(JOY_BUTTON_A)
+	_check(not paused, "A starts the run")
+	await _press_button(JOY_BUTTON_START)
+	_check(paused, "Start pauses")
+	await _ticks(60)
+	await _press_button(JOY_BUTTON_A)
+	_check(not paused, "A resumes")
 	await _press("pause")
-	_check(paused, "the pause button pauses")
+	await _ticks(60)
+	await _press_button(JOY_BUTTON_B)
+	_check(not paused, "B resumes")
+	await _press("pause")
 	await _ticks(60)
 	await _press("ui_accept")
 	_check(not paused, "the main button resumes")
@@ -60,6 +69,72 @@ func _run() -> void:
 	for weapon: Resource in main.get_node("PickupSpawner").weapons:
 		_check(not portuguese.get_message(weapon.display_name).is_empty(), "%s is translated" % weapon.display_name)
 	settings.language = "en"
+	var version: String = main.get_node("Menu/Version").text
+	_check(version.length() > 1, "the menus show the version")
+	var tiny: Dictionary = load("res://ui/tiny_text.gd").GLYPHS
+	for letter in version + "-DEV 0123456789ABCDEF":
+		if not tiny.has(letter):
+			_check(false, "%s can be drawn in the version" % letter)
+
+	# The leaderboard stays out of the way without a server. With one, it asks for a name.
+	var online: Node = root.get_node("Online")
+	_check(online.path_for("https://a") != online.path_for("https://b"), "each server has its own player")
+	online.path = "user://smoke_online.cfg"
+	online.server = ""
+	var menu: Node = main.get_node("Menu")
+	menu._refresh()
+	_check(not menu._name.visible, "no name is asked without a server")
+	online.server = "http://127.0.0.1:9"
+	online._working = true # Keeps it from calling anyone.
+	menu.open("PAUSED", func() -> String: return "", "RESUME")
+	_check(menu._name.visible, "the menus show the name")
+	await _ticks(60)
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	_check(menu._name.has_focus(), "down leads to the first option")
+	menu._ask_name()
+	await _ticks(2)
+	await _press("ui_accept")
+	await _press("ui_right")
+	await _press("ui_accept")
+	var reached := {}
+	for step in ["ui_right", "ui_right", "ui_right", "ui_down", "ui_down", "ui_down", "ui_left"]:
+		await _press(step)
+		reached[root.gui_get_focus_owner().text] = true
+	_check(reached.keys() == ["E", "R", "T", "G", "V", "DELETE", "SPACE"], "keys follow the gamepad")
+	_check(menu._name_entry._ok.disabled, "names have at least three letters")
+	var typed := InputEventKey.new()
+	typed.unicode = "e".unicode_at(0)
+	typed.pressed = true
+	Input.parse_input_event(typed)
+	await _ticks(2)
+	await _press("ui_accept")
+	_check(online.player_name == "QWE", "names can be written with a gamepad and a keyboard")
+	_check(menu.get_node("Column").visible and not menu._name_entry.visible, "then the menu is back")
+	menu._ask_name()
+	for button: JoyButton in [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_A]:
+		await _press_button(button)
+	_check(menu._name_entry._text == "QW Q", "X deletes, Y leaves a space and A types")
+	await _press_button(JOY_BUTTON_B)
+	_check(menu.get_node("Column").visible and online.player_name == "QWE", "B gives up on the name")
+	menu._ask_name()
+	await _press_button(JOY_BUTTON_A)
+	await _press_button(JOY_BUTTON_START)
+	_check(online.player_name == "QWEQ", "Start confirms the name")
+	menu._show_board()
+	online.board = {
+		"top": [{"rank": 1.0, "name": "ANA", "score": 9.0, "seconds": 61.0, "input": "touch"}],
+		"me": {"rank": 12.0, "name": "QWE", "score": 1.0, "seconds": 5.0, "input": "mouse"},
+	}
+	online.changed.emit()
+	await _ticks(2)
+	_check(menu._board_screen.visible and not menu.get_node("Column").visible, "the leaderboard opens from the menus")
+	await _press_button(JOY_BUTTON_B)
+	_check(menu.visible and menu.get_node("Column").visible, "B goes back from it and does not resume the game")
+	menu.hide()
+	online.server = ""
+	online._working = false
+	online.player_name = ""
+	DirAccess.remove_absolute(online.path)
 
 	# Zombies walk in and reach an idle player.
 	spawner.spawn(spawner.types[0])
@@ -166,6 +241,77 @@ func _run() -> void:
 	_check(left[6.0] > left[1.0] * 1.5, "tougher zombies leave more")
 	_check(load("res://enemies/types/giant.tres").loot > load("res://enemies/types/common.tres").loot, "giants are generous")
 
+	# The weaker the player, the more medkits.
+	var medkits: Array[int] = []
+	for share: float in [0.9, 0.4, 0.1]:
+		player.health = player.max_health * share
+		var found := 0
+		for i in 300:
+			for old in pickups.get_children():
+				old.free()
+			loot._since_drop = 99.0
+			loot.roll(center + Vector2(60, 0))
+			await _ticks(1)
+			found += pickups.get_children().filter(func(p: Node) -> bool: return p.kind == kinds.MEDKIT).size()
+		medkits.append(found)
+	_check(medkits[0] < medkits[1] and medkits[1] < medkits[2], "the weaker the player, the more medkits %s" % [medkits])
+	player.health = player.max_health
+
+	# Bumping into a zombie hurts both. With a shield, only the zombie.
+	player.position = center
+	player._mercy = 0.0
+	var bumped: Node2D = await _place_enemy(main, "brute", center + Vector2(13, 0))
+	await _ticks(3)
+	_check(bumped.health < bumped.max_health and player.health < player.max_health, "bumping hurts both")
+	var after_bump: float = bumped.health
+	await _ticks(5)
+	_check(bumped.health == after_bump, "but not on every tick")
+	bumped.free()
+	player.raise_shield(5.0)
+	player.health = player.max_health
+	bumped = await _place_enemy(main, "common", center + Vector2(10, 0))
+	await _ticks(5)
+	_check(not is_instance_valid(bumped) and player.health == player.max_health, "a shield turns bumping into a weapon")
+	player._shield = 0.0
+
+	# Wiping out a crowd pays; a few zombies do not.
+	for size: int in [5, 20]:
+		for i in size:
+			await _place_enemy(main, "common", center + Vector2.from_angle(TAU * i / size) * 80.0)
+		await _ticks(2)
+		var crowd := main.get_node("Enemies").get_children().filter(func(e: Node) -> bool: return not e.is_queued_for_deletion())
+		for one: Node in crowd:
+			one.has_loot = false
+			one.take_damage(1e6)
+		var score_before: int = main.score
+		await _ticks(3)
+		_check((main.score > score_before) == (size == 20), "a crowd of %d %s" % [size, "pays" if size == 20 else "does not pay"])
+	_check(spawner._held > 0.0, "and gives a respite")
+	spawner._held = 0.0
+	for old in pickups.get_children():
+		old.free()
+
+	# A wipeout kills everyone, the boss included, but is no feat.
+	for i in 20:
+		await _place_enemy(main, "brute", center + Vector2.from_angle(TAU * i / 20) * 80.0)
+	var survivor: Node2D = await _place_enemy(main, "boss", center + Vector2(0, -70))
+	await _ticks(2)
+	var points: int = main.score
+	loot.drop(kinds.WIPEOUT, center)
+	await _ticks(90)
+	_check(main.get_node("Enemies").get_child_count() == 1 and main.score > points, "a wipeout kills every zombie")
+	_check(is_instance_valid(survivor) and absf(survivor.health / survivor.max_health - 0.5) < 0.1, "but only halves the boss")
+	survivor.free()
+	await _ticks(3)
+	_check(pickups.get_child_count() == 0, "and does not count as clearing the arena")
+	_check(main.get_node("ClearWatch").is_physics_processing(), "which can still be done later")
+	spawner._held = 0.0
+	for old in pickups.get_children():
+		old.free()
+
+	# The prize for the crowd may have been a shield.
+	player._shield = 0.0
+
 	# Weapons also come with time, even with one from a kill on the ground.
 	for old in pickups.get_children():
 		old.free()
@@ -191,6 +337,7 @@ func _run() -> void:
 	_check(spitter.position.distance_to(center) > 50.0, "spitters keep their distance")
 	spitter.free()
 	var charger: Node2D = await _place_enemy(main, "charger", center + Vector2(85, 0))
+	charger.health = 1e6 # Or it would die from bumping into the player.
 	var fastest := 0.0
 	var stood_still := false
 	for i in 300:
@@ -199,6 +346,22 @@ func _run() -> void:
 		stood_still = stood_still or charger._windup > 0.0
 	_check(stood_still and fastest > 150.0, "chargers warn, then dash")
 	charger.free()
+
+	# Hordes are announced before coming.
+	for old in enemies.get_children():
+		old.free()
+	spawner._until_horde = spawner.HORDE_WARNING + 0.1
+	spawner._until_boss = 99.0
+	spawner._until_spawn = 99.0
+	spawner._held = 0.0
+	spawner.set_physics_process(true)
+	await _ticks(20)
+	_check(main.get_node("Hud").horde_alert._left > 0.0 and enemies.get_child_count() == 0, "hordes are announced")
+	await _ticks(150)
+	_check(enemies.get_child_count() >= spawner.horde_size, "then they come")
+	spawner.set_physics_process(false)
+	for old in enemies.get_children():
+		old.free()
 
 	# The boss is announced, comes on time, holds hordes back and leaves supplies.
 	get_nodes_in_group("enemy_shots").map(func(shot: Node) -> void: shot.free())
@@ -310,6 +473,15 @@ func _press(action: String) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()
 		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _ticks(2)
+
+
+func _press_button(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
 		event.pressed = pressed
 		Input.parse_input_event(event)
 		await _ticks(2)

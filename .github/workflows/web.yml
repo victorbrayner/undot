@@ -10,6 +10,9 @@ on:
 
 env:
   GODOT_VERSION: "4.8"
+  # Leaderboard of each site, see server/README.md. Without an address, the game leaves it off.
+  TEST_SERVER: https://undot-server-test.undot-server.workers.dev
+  STABLE_SERVER: https://undot-server.undot-server.workers.dev
 
 jobs:
   build:
@@ -55,6 +58,28 @@ jobs:
             -s res://tests/smoke.gd | tee /tmp/smoke.log
           grep -qx OK /tmp/smoke.log
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Test the game against the leaderboard server
+        run: |
+          cd server
+          npm ci
+          cp .dev.vars.example .dev.vars
+          (npm run dev -- --port 8787 > /tmp/server.log 2>&1 &)
+          timeout 60 sh -c 'until curl -s http://127.0.0.1:8787 > /dev/null; do sleep 1; done'
+          cd ..
+          timeout 90 godot --headless -s res://tests/online.gd -- http://127.0.0.1:8787 | tee /tmp/online.log
+          grep -qx OK /tmp/online.log || { cat /tmp/server.log; exit 1; }
+
+      - name: Check the version has release notes
+        run: |
+          version=$(sed -n 's|^config/version="\(.*\)"|\1|p' project.godot)
+          grep -qxF "## $version" CHANGELOG.md
+
       - name: Build
         run: |
           build() { # ref, destination
@@ -64,6 +89,13 @@ jobs:
               echo "$1 has no web build yet"
               return
             fi
+            server=$STABLE_SERVER
+            if [ "$2" = test ]; then # Tells test builds apart on screen.
+              server=$TEST_SERVER
+              commit=$(git -C "$src" rev-parse --short=7 HEAD)
+              sed -i "s|^\(config/version=\".*\)\"|\1-dev $commit\"|" "$src/project.godot"
+            fi
+            sed -i "s|^server=\"\"|server=\"$server\"|" "$src/project.godot"
             mkdir -p "$GITHUB_WORKSPACE/build/site/$2"
             godot --headless --path "$src" --import
             godot --headless --path "$src" --export-release Web \
@@ -82,6 +114,16 @@ jobs:
         with:
           path: build/site
 
+      - name: Zip the stable build for the release
+        if: github.event_name == 'push' && github.ref_name == 'main'
+        run: cd build/site && zip -qr ../undot-web.zip . -x 'test/*'
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref_name == 'main'
+        with:
+          name: undot-web
+          path: build/undot-web.zip
+
   deploy:
     needs: build
     if: github.event_name != 'pull_request'
@@ -97,3 +139,31 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  release:
+    needs: deploy
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: undot-web
+
+      - name: Tag and release a new version
+        run: |
+          version=$(sed -n 's|^config/version="\(.*\)"|\1|p' project.godot)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already out"
+            exit
+          fi
+          awk -v title="## $version" '$0 == title { on = 1; next } /^## / { on = 0 } on' \
+            CHANGELOG.md > /tmp/notes.md
+          mv undot-web.zip "undot-v$version-web.zip"
+          gh release create "v$version" "undot-v$version-web.zip" --target "$GITHUB_SHA" \
+            --title "v$version" --notes-file /tmp/notes.md

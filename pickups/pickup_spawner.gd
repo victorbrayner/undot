@@ -7,6 +7,9 @@ signal spawned(pickup: Pickup)
 
 const PICKUP_SCENE := preload("res://pickups/pickup.tscn")
 const EDGE := 14.0
+## Shares of full health below which kills leave more medkits.
+const HURT := 0.5
+const CRITICAL := 0.2
 ## A weapon never lands this close to an armed player, who would swap by accident.
 const SWAP_DISTANCE := 40.0
 ## Weapons that come with time land at least this far, so they are worth a trip.
@@ -19,6 +22,9 @@ const MIN_PLAYER_DISTANCE := 45.0
 @export var weapon_every := 9.0
 ## Chance of a kill leaving a weapon while the player only has the pistol.
 @export var rescue_chance := 0.2
+## Chance of a kill leaving a medkit while health is below half, and below a fifth.
+@export var hurt_chance := 0.08
+@export var critical_chance := 0.2
 ## Chance of a kill leaving anything otherwise.
 @export var chance := 0.1
 ## Seconds between drops, so fast weapons do not flood the floor.
@@ -30,6 +36,7 @@ const MIN_PLAYER_DISTANCE := 45.0
 	Pickup.Kind.BOMB: 1.5,
 	Pickup.Kind.FREEZE: 1.5,
 	Pickup.Kind.SHIELD: 1.5,
+	Pickup.Kind.WIPEOUT: 0.06,
 }
 
 var _since_drop := 0.0
@@ -52,6 +59,14 @@ func _physics_process(delta: float) -> void:
 ## Call for every kill that may leave something. Tougher zombies have more [param loot]:
 ## it multiplies the chances and shortens the wait since the last drop.
 func roll(at: Vector2, loot := 1.0) -> void:
+	var health := target.health / target.max_health
+	# In danger, help does not wait for the gap between drops.
+	if _since_drop < min_gap / loot and health >= CRITICAL:
+		return
+	var medkit_chance := critical_chance if health < CRITICAL else hurt_chance if health < HURT else 0.0
+	if randf() < medkit_chance * loot and _can_drop(Pickup.Kind.MEDKIT, at):
+		drop(Pickup.Kind.MEDKIT, at)
+		return
 	if _since_drop < min_gap / loot:
 		return
 	var unarmed := target.gun.weapon == target.gun.default_weapon
@@ -67,6 +82,13 @@ func roll(at: Vector2, loot := 1.0) -> void:
 func drop(kind: Pickup.Kind, at: Vector2) -> void:
 	_since_drop = 0.0
 	_place(kind, at, false)
+
+
+## A bomb, a freeze or a shield, as a prize.
+func drop_power(at: Vector2) -> void:
+	var kinds := [Pickup.Kind.BOMB, Pickup.Kind.FREEZE, Pickup.Kind.SHIELD].filter(_can_drop.bind(at))
+	if not kinds.is_empty():
+		drop(kinds.pick_random(), at)
 
 
 func _place(kind: Pickup.Kind, at: Vector2, timed: bool) -> void:

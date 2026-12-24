@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://ui/pause_button.gd" id="4"]
 [ext_resource type="Script" path="res://ui/combo_meter.gd" id="5"]
 [ext_resource type="Script" path="res://ui/boss_bar.gd" id="6"]
+[ext_resource type="Script" path="res://ui/horde_alert.gd" id="7"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -19,9 +20,9 @@ theme = ExtResource("2")
 
 [node name="HealthBar" type="Control" parent="Arena"]
 unique_name_in_owner = true
-offset_left = 10.0
+offset_left = 9.0
 offset_top = 11.0
-offset_right = 72.0
+offset_right = 71.0
 offset_bottom = 18.0
 mouse_filter = 2
 script = ExtResource("3")
@@ -43,6 +44,19 @@ offset_right = 40.0
 offset_bottom = 19.0
 text = "0:00"
 horizontal_alignment = 1
+
+[node name="HordeAlert" type="Label" parent="Arena"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 21.0
+offset_right = 40.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.741, 0.51, 0.275, 1)
+text = "HORDE!"
+horizontal_alignment = 1
+script = ExtResource("7")
 
 [node name="Score" type="Label" parent="Arena"]
 unique_name_in_owner = true

@@ -1,4 +1,4 @@
-"""Draws the pickup icons, the font and the app icon as PNG files. Needs only the Python standard library.
+"""Draws the pickup and input icons, the font and the app icon as PNG files. Needs only the Python standard library.
 
 Usage: python tools/build_art.py
 """
@@ -23,8 +23,37 @@ PALETTE = {
 }
 
 # Lying on the ground, but not weapons.
-PICKUPS = ("medkit", "bomb", "freeze", "shield")
+PICKUPS = ("medkit", "bomb", "freeze", "shield", "wipeout")
+# How each player on the leaderboard aimed.
+INPUTS = ("touch", "gamepad", "mouse")
 ICONS = {
+    "touch": """
+        ...+.....
+        ...+.....
+        ...+++++.
+        .+.+++++.
+        .+++++++.
+        ..++++++.
+        ...++++..
+    """,
+    "gamepad": """
+        .........
+        .+++++++.
+        ++-+++#++
+        +---+++++
+        ++-+++#++
+        +++...+++
+        ++.....++
+    """,
+    "mouse": """
+        ..++.++..
+        ..++.++..
+        ..++.++..
+        ..-----..
+        ..+++++..
+        ..+++++..
+        ...+++...
+    """,
     "pistol": """
         ########
         #######-
@@ -63,6 +92,16 @@ ICONS = {
         ggggggggggggo
         ...w...-.....
         ...w...-.....
+    """,
+    "wipeout": """
+        .+++++++.
+        +++++++++
+        +rr+++rr+
+        +rr+++rr+
+        ++++-++++
+        .+++++++.
+        ..+-+-+..
+        ..+-+-+..
     """,
     "medkit": """
         +++++++++
@@ -125,6 +164,7 @@ FONT = {
     ".": "00 00 00 00 00 00 04", ",": "00 00 00 00 00 04 08", ":": "00 04 00 00 00 04 00",
     "!": "04 04 04 04 04 00 04", "?": "0E 11 01 06 04 00 04", "-": "00 00 00 0E 00 00 00",
     "+": "00 04 04 1F 04 04 00", "/": "01 01 02 04 08 10 10", "'": "04 04 00 00 00 00 00",
+    "_": "00 00 00 00 00 00 1F",
 }
 # Accented capitals fill the whole 9-row cell: two rows of accent, then a shorter letter.
 ACCENTED = {
@@ -217,7 +257,8 @@ def write_png(path: Path, pixels: list[list[bytes]]) -> None:
 
 if __name__ == "__main__":
     for name, art in ICONS.items():
-        folder = "pickups/icons" if name in PICKUPS else "weapons/icons"
+        folder = ("pickups/icons" if name in PICKUPS else "ui/inputs" if name in INPUTS
+                  else "weapons/icons")
         write_png(ROOT / folder / f"{name}.png", render(art))
     write_png(ROOT / "ui/font.png", render_font())
     write_png(ROOT / "icon.png", render_app_icon())

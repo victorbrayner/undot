@@ -1,0 +1,27 @@
+Copyright (c) 2026 Victor Brayner. All rights reserved.
+
+This repository is public so that people can read it. It is not open source.
+
+You may:
+
+- read the source code and the other files in this repository;
+- play the game on the sites published by the copyright holder.
+
+Without prior written permission from the copyright holder, you may not copy,
+modify, distribute, publish, sublicense, sell or otherwise reuse any part of
+this repository or of the builds made from it, including the code, art, sounds
+and texts, in original or modified form.
+
+Nothing here limits the rights that the law grants you regardless of permission,
+or those that the GitHub Terms of Service grant to its users, such as viewing and
+forking this repository within GitHub.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Third-party software keeps its own license. The builds include Godot Engine,
+under the MIT license: https://godotengine.org/license

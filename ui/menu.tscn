@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://ui/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
 [ext_resource type="Script" path="res://ui/option_row.gd" id="3"]
+[ext_resource type="Script" path="res://ui/name_entry.gd" id="4"]
+[ext_resource type="Script" path="res://ui/board_screen.gd" id="5"]
+[ext_resource type="Script" path="res://ui/tiny_text.gd" id="6"]
 
 [node name="Menu" type="CanvasLayer"]
 process_mode = 3
@@ -15,7 +18,23 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.055, 0.065, 0.07, 0.72)
 
+[node name="Version" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -8.0
+offset_right = -16.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("6")
+
 [node name="Column" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -40,14 +59,51 @@ custom_minimum_size = Vector2(164, 24)
 size_flags_horizontal = 4
 theme_type_variation = &"Primary"
 
-[node name="Options" type="VBoxContainer" parent="Column"]
+[node name="Options" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+
+[node name="Name" type="Button" parent="Column/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
+text = "NAME"
+alignment = 0
+script = ExtResource("3")
+
+[node name="Value" type="Label" parent="Column/Options/Name"]
+auto_translate_mode = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Board" type="Button" parent="Column/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
+text = "LEADERBOARD"
+alignment = 0
+script = ExtResource("3")
+
+[node name="Value" type="Label" parent="Column/Options/Board"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+text = "TOP 10"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Language" type="Button" parent="Column/Options"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(164, 18)
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
 text = "LANGUAGE"
 alignment = 0
 script = ExtResource("3")
@@ -62,7 +118,8 @@ vertical_alignment = 1
 
 [node name="Rate" type="Button" parent="Column/Options"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(164, 18)
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
 text = "REFRESH RATE"
 alignment = 0
 script = ExtResource("3")
@@ -77,7 +134,8 @@ vertical_alignment = 1
 
 [node name="Fullscreen" type="Button" parent="Column/Options"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(164, 18)
+custom_minimum_size = Vector2(0, 18)
+size_flags_horizontal = 3
 text = "FULL SCREEN"
 alignment = 0
 script = ExtResource("3")
@@ -89,3 +147,75 @@ offset_right = -6.0
 theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="BoardScreen" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+theme_override_constants/separation = 5
+alignment = 1
+script = ExtResource("5")
+
+[node name="Title" type="Label" parent="BoardScreen"]
+auto_translate_mode = 2
+horizontal_alignment = 1
+
+[node name="Table" type="Control" parent="BoardScreen"]
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Back" type="Button" parent="BoardScreen"]
+custom_minimum_size = Vector2(100, 22)
+size_flags_horizontal = 4
+theme_type_variation = &"Primary"
+text = "BACK"
+
+[node name="NameEntry" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+theme_override_constants/separation = 7
+alignment = 1
+script = ExtResource("4")
+
+[node name="Prompt" type="Label" parent="NameEntry"]
+text = "YOUR NAME ON THE BOARD"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="NameEntry"]
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="NameEntry"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Actions" type="HBoxContainer" parent="NameEntry"]
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Space" type="Button" parent="NameEntry/Actions"]
+custom_minimum_size = Vector2(40, 22)
+text = "SPACE"
+
+[node name="Delete" type="Button" parent="NameEntry/Actions"]
+custom_minimum_size = Vector2(40, 22)
+text = "DELETE"
+
+[node name="Cancel" type="Button" parent="NameEntry/Actions"]
+custom_minimum_size = Vector2(40, 22)
+text = "BACK"
+
+[node name="Ok" type="Button" parent="NameEntry/Actions"]
+custom_minimum_size = Vector2(40, 22)
+text = "OK"
+theme_type_variation = &"Primary"
