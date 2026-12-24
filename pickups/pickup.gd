@@ -2,7 +2,7 @@ class_name Pickup
 extends Area2D
 ## Something lying on the ground, taken by walking over it.
 
-enum Kind { WEAPON, MEDKIT, BOMB, FREEZE, SHIELD }
+enum Kind { WEAPON, MEDKIT, BOMB, FREEZE, SHIELD, WIPEOUT }
 
 const LIFETIME := 14.0
 const BLINK_TIME := 3.0
@@ -13,9 +13,12 @@ const ICONS := {
 	Kind.BOMB: preload("res://pickups/icons/bomb.png"),
 	Kind.FREEZE: preload("res://pickups/icons/freeze.png"),
 	Kind.SHIELD: preload("res://pickups/icons/shield.png"),
+	Kind.WIPEOUT: preload("res://pickups/icons/wipeout.png"),
 }
 ## Shown when taken, for the kinds that do something out of the ordinary.
-const NAMES := { Kind.BOMB: "BOMB!", Kind.FREEZE: "FREEZE!", Kind.SHIELD: "SHIELD!" }
+const NAMES := {
+	Kind.BOMB: "BOMB!", Kind.FREEZE: "FREEZE!", Kind.SHIELD: "SHIELD!", Kind.WIPEOUT: "WIPEOUT!",
+}
 
 var kind := Kind.WEAPON
 ## Only for the weapon kind.
@@ -54,7 +57,7 @@ func _draw() -> void:
 
 
 ## Returns whether it was used up. A medkit stays on the ground while the player is unhurt.
-## Bombs and freezes act on the whole arena, so main.gd takes care of them.
+## Bombs, freezes and wipeouts act on the whole arena, so main.gd takes care of them.
 func _give_to(player: Player) -> bool:
 	match kind:
 		Kind.WEAPON:

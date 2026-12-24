@@ -36,6 +36,7 @@ const MIN_PLAYER_DISTANCE := 45.0
 	Pickup.Kind.BOMB: 1.5,
 	Pickup.Kind.FREEZE: 1.5,
 	Pickup.Kind.SHIELD: 1.5,
+	Pickup.Kind.WIPEOUT: 0.06,
 }
 
 var _since_drop := 0.0

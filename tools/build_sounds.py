@@ -55,6 +55,7 @@ SOUNDS = {
     "charge": synth(0.3, 120, 300, 0.6, decay=3, hold=5, volume=0.8),
     "boss": synth(1.5, 90, 38, 0.45, decay=2, hold=16, volume=1.0),
     "clear": notes(523, 659, 784, 1047, 784, 1047, each=0.09),
+    "wipeout": synth(0.9, 60, 900, 0.35, decay=1.5, hold=3, volume=0.9),
 }
 
 if __name__ == "__main__":

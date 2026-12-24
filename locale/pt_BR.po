@@ -167,3 +167,6 @@ msgstr "SEM CONEXÃO"
 
 msgid "ARENA CLEARED!"
 msgstr "ARENA LIMPA!"
+
+msgid "WIPEOUT!"
+msgstr "EXTERMÍNIO!"

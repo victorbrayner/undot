@@ -24,6 +24,11 @@ func _physics_process(_delta: float) -> void:
 		_crowd = 0
 
 
+## Starts over, e.g. when the crowd did not fall to the player's own skill.
+func forget() -> void:
+	_crowd = 0
+
+
 ## Zombies still under the border do not count: the player could not have shot them.
 func _is_in_sight(enemy: Enemy) -> bool:
 	return Rect2(Vector2.ZERO, ScreenFit.arena_size).grow(enemy.type.radius - 2.0).has_point(enemy.position)
