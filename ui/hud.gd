@@ -18,6 +18,7 @@ var _player: Player
 @onready var _time: Label = %Time
 @onready var _score: Label = %Score
 @onready var _combo: Control = %Combo
+@onready var boss_bar: Control = %BossBar
 
 
 func _ready() -> void:

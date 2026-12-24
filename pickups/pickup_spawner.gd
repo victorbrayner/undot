@@ -13,11 +13,11 @@ const SWAP_DISTANCE := 40.0
 @export var weapons: Array[WeaponType] = []
 @export var target: Player
 ## Chance of a kill leaving a weapon while the player only has the pistol.
-@export var rescue_chance := 0.14
+@export var rescue_chance := 0.2
 ## Chance of a kill leaving anything otherwise.
-@export var chance := 0.07
+@export var chance := 0.1
 ## Seconds between drops, so fast weapons do not flood the floor.
-@export var min_gap := 3.5
+@export var min_gap := 3.0
 ## Relative chance of each kind.
 @export var weights: Dictionary[Pickup.Kind, float] = {
 	Pickup.Kind.WEAPON: 5.0,

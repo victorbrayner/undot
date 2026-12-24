@@ -98,3 +98,6 @@ msgstr "GELO!"
 
 msgid "SHIELD!"
 msgstr "ESCUDO!"
+
+msgid "BOSS INCOMING!"
+msgstr "CHEFE CHEGANDO!"

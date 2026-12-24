@@ -20,3 +20,25 @@ extends Resource
 @export var unlock_time := 0.0
 ## Relative chance of being picked among the unlocked kinds.
 @export var weight := 1.0
+## Most of this kind at once. Zero means no limit.
+@export var max_alive := 0
+
+@export_group("Spit")
+## Seconds between spits. Zero means it does not spit.
+@export var spit_every := 0.0
+## Shots at once, spread evenly all around.
+@export var spit_count := 1
+@export var spit_speed := 70.0
+@export var spit_damage := 10.0
+## Stays about this far from the player. Zero means it comes all the way.
+@export var keep_distance := 0.0
+
+@export_group("Charge")
+## Seconds between charges. Zero means it does not charge.
+@export var charge_every := 0.0
+## How close the player must be.
+@export var charge_range := 95.0
+## Seconds standing still beforehand, showing where it will go.
+@export var charge_windup := 0.65
+@export var charge_speed := 190.0
+@export var charge_time := 0.5

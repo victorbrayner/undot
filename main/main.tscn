@@ -22,6 +22,9 @@
 [ext_resource type="Script" path="res://effects/shake_camera.gd" id="22"]
 [ext_resource type="PackedScene" path="res://ui/fps_counter.tscn" id="23"]
 [ext_resource type="Script" path="res://common/combo.gd" id="24"]
+[ext_resource type="Resource" path="res://enemies/types/spitter.tres" id="25"]
+[ext_resource type="Resource" path="res://enemies/types/charger.tres" id="26"]
+[ext_resource type="Resource" path="res://enemies/types/boss.tres" id="27"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -42,7 +45,8 @@ position = Vector2(160, 90)
 
 [node name="Spawner" type="Node" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("5")
-types = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+types = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("25"), ExtResource("26"), ExtResource("10")])
+boss_type = ExtResource("27")
 target = NodePath("../Player")
 
 [node name="PickupSpawner" type="Node" parent="." node_paths=PackedStringArray("target")]

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/health_bar.gd" id="3"]
 [ext_resource type="Script" path="res://ui/pause_button.gd" id="4"]
 [ext_resource type="Script" path="res://ui/combo_meter.gd" id="5"]
+[ext_resource type="Script" path="res://ui/boss_bar.gd" id="6"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -70,6 +71,24 @@ script = ExtResource("5")
 offset_right = 30.0
 offset_bottom = 9.0
 horizontal_alignment = 2
+
+[node name="BossBar" type="Control" parent="Arena"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -50.0
+offset_top = 38.0
+offset_right = 50.0
+offset_bottom = 46.0
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="Label" type="Label" parent="Arena/BossBar"]
+offset_left = -20.0
+offset_right = 120.0
+offset_bottom = 9.0
+text = "BOSS INCOMING!"
+horizontal_alignment = 1
 
 [node name="PauseButton" type="Control" parent="Arena"]
 unique_name_in_owner = true

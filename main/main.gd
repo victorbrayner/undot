@@ -7,6 +7,8 @@ const DEATH_DELAY := 1.2
 const BOMB_RADIUS := 95.0
 const BOMB_DAMAGE := 30.0
 const FREEZE_TIME := 5.0
+## Seconds without new zombies after a boss dies.
+const BOSS_RESPITE := 4.0
 
 ## After the first run, playing again skips the title.
 static var _seen_title := false
@@ -39,6 +41,8 @@ func _ready() -> void:
 	combo.changed.connect(_hud.show_combo)
 	_projectiles.child_entered_tree.connect(_on_projectile_added)
 	_spawner.spawned.connect(_on_enemy_spawned)
+	_spawner.boss_warned.connect(_on_boss_warned)
+	_spawner.boss_spawned.connect(_hud.boss_bar.track)
 	_spawner.horde_started.connect(Sfx.play.bind(&"horde"))
 	_pickup_spawner.spawned.connect(_pickups.add_child)
 	if OS.has_feature("web"):
@@ -105,6 +109,8 @@ func _on_menu_confirmed() -> void:
 
 func _on_enemy_spawned(enemy: Enemy) -> void:
 	enemy.died.connect(_on_enemy_died)
+	enemy.spat.connect(_on_enemy_spat)
+	enemy.charged.connect(Sfx.play.bind(&"charge", -4.0))
 	_enemies.add_child(enemy)
 
 
@@ -129,7 +135,9 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	combo.add_kill()
 	score += enemy.type.score * combo.multiplier()
 	_hud.show_score(score)
-	if enemy.has_loot:
+	if enemy.type == _spawner.boss_type:
+		_on_boss_died(enemy)
+	elif enemy.has_loot:
 		_pickup_spawner.roll(enemy.position)
 
 
@@ -149,12 +157,34 @@ func _on_picked_up(pickup: Pickup) -> void:
 			blast.is_wave = true
 			blast.position = _player.position
 			_projectiles.add_child(blast)
+			get_tree().call_group(EnemyShot.GROUP, &"queue_free")
 		Pickup.Kind.FREEZE:
 			Sfx.play(&"freeze")
 			get_tree().call_group(Enemy.GROUP, &"freeze_for", FREEZE_TIME)
 			_spawner.hold(FREEZE_TIME)
 		Pickup.Kind.SHIELD:
 			Sfx.play(&"shield")
+
+
+func _on_enemy_spat(shot: EnemyShot) -> void:
+	Sfx.play(&"spit", -7.0)
+	_projectiles.add_child(shot)
+
+
+func _on_boss_warned(seconds: float) -> void:
+	Sfx.play(&"boss")
+	_hud.boss_bar.warn(seconds)
+
+
+func _on_boss_died(boss: Enemy) -> void:
+	Sfx.play(&"explosion")
+	_camera.shake(6.0)
+	_burst(boss.position, Color("d8cd9c"), 40)
+	_arena.splat(boss.position, boss.type.radius)
+	get_tree().call_group(EnemyShot.GROUP, &"queue_free")
+	_spawner.hold(BOSS_RESPITE)
+	_pickup_spawner.drop(Pickup.Kind.WEAPON, boss.position + Vector2(-14, 0))
+	_pickup_spawner.drop(Pickup.Kind.MEDKIT, boss.position + Vector2(14, 0))
 
 
 func _burst(at: Vector2, color: Color, amount: int) -> void:
