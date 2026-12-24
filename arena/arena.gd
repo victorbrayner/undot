@@ -19,6 +19,7 @@ const BACKGROUNDS: Array[Color] = [
 
 const BLOOD := Color("4a2a28")
 const SOOT := Color("17191a")
+const CRACK_STRENGTH := 0.5
 
 var background: Color
 var size: Vector2
@@ -54,6 +55,56 @@ func splat(at: Vector2, radius: int) -> void:
 
 func scorch(at: Vector2, radius: float) -> void:
 	_stain(at, int(radius * 0.45), SOOT, 0.3, int(radius) * 3)
+
+
+## The floor splits around a blast: jagged lines, longer and more numerous the larger it is.
+func shatter(at: Vector2, radius: float) -> void:
+	var count := clampi(int(radius / 8.0), 3, 11)
+	var turn := randf() * TAU
+	for i in count:
+		var angle := turn + TAU * (i + randf_range(-0.3, 0.3)) / count
+		_split(at + Vector2.from_angle(angle) * radius * 0.12, angle, radius * randf_range(0.35, 0.75))
+	_stained = true
+
+
+## Two dark grooves left by something heavy sliding.
+func skid(from: Vector2, to: Vector2, radius: int) -> void:
+	var side := from.direction_to(to).orthogonal() * radius * 0.5
+	for step in int(from.distance_to(to)):
+		var at := from.move_toward(to, step)
+		for groove: Vector2 in [at + side, at - side]:
+			if randf() < 0.75:
+				_blend(Vector2i(groove), Color.BLACK, 0.22)
+	_stained = true
+
+
+## A bullet hitting the border knocks a few chips off next to it.
+func chip(at: Vector2) -> void:
+	for i in 3:
+		var pixel := at.clamp(Vector2.ONE * BORDER, size - Vector2.ONE * (BORDER + 1.0))
+		_blend(Vector2i(pixel) + Vector2i(randi_range(-1, 1), randi_range(-1, 1)), Color.BLACK, 0.35)
+	_stained = true
+
+
+## Flames leave the floor darker the longer they burn in one place.
+func singe(at: Vector2) -> void:
+	for i in 5:
+		_blend(Vector2i(at) + Vector2i(randi_range(-3, 3), randi_range(-3, 3)), SOOT, 0.16)
+	_stained = true
+
+
+## A jagged line that may fork. The lighter pixel below gives it depth.
+func _split(from: Vector2, angle: float, length: float) -> void:
+	var at := from
+	var heading := angle
+	for step in int(length):
+		heading = lerp_angle(heading + randf_range(-0.7, 0.7), angle, 0.35)
+		at += Vector2.from_angle(heading)
+		var fade := 1.0 - 0.6 * step / length
+		_blend(Vector2i(at), Color.BLACK, CRACK_STRENGTH * fade)
+		_blend(Vector2i(at) + Vector2i.DOWN, Color.WHITE, 0.06 * fade)
+		if randf() < 0.05 and length > 12.0:
+			_split(at, heading + (0.8 if randf() < 0.5 else -0.8), (length - step) * 0.5)
 
 
 ## An uneven blotch surrounded by loose droplets.

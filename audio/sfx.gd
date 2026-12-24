@@ -22,6 +22,7 @@ const SOUNDS := {
 	&"spit": preload("res://audio/spit.wav"),
 	&"charge": preload("res://audio/charge.wav"),
 	&"boss": preload("res://audio/boss.wav"),
+	&"clear": preload("res://audio/clear.wav"),
 }
 
 var _voices: Array[AudioStreamPlayer] = []

@@ -9,6 +9,10 @@ const BOMB_DAMAGE := 30.0
 const FREEZE_TIME := 5.0
 ## Seconds without new zombies after a boss dies.
 const BOSS_RESPITE := 4.0
+## For wiping out a crowd: points for each zombie it had, times the combo, and a respite.
+const CLEAR_POINTS := 25
+const CLEAR_RESPITE := 3.0
+const GOLD := Color("d8cd9c")
 
 ## After the first run, playing again skips the title.
 static var _seen_title := false
@@ -28,6 +32,7 @@ var _shots_by_input := {}
 @onready var _projectiles: Node2D = $Projectiles
 @onready var _spawner: Spawner = $Spawner
 @onready var _pickup_spawner: PickupSpawner = $PickupSpawner
+@onready var _clear_watch: ClearWatch = $ClearWatch
 @onready var _arena: Arena = $Arena
 @onready var _effects: Node2D = $Effects
 @onready var _camera: ShakeCamera = $Camera
@@ -49,6 +54,7 @@ func _ready() -> void:
 	_spawner.boss_spawned.connect(_hud.boss_bar.track)
 	_spawner.horde_started.connect(Sfx.play.bind(&"horde"))
 	_pickup_spawner.spawned.connect(_pickups.add_child)
+	_clear_watch.cleared.connect(_on_cleared)
 	if OS.has_feature("web"):
 		JavaScriptBridge.pwa_update_available.connect(_on_web_update)
 	_player.position = (_arena.size / 2.0).round()
@@ -124,6 +130,7 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 	enemy.died.connect(_on_enemy_died)
 	enemy.spat.connect(_on_enemy_spat)
 	enemy.charged.connect(Sfx.play.bind(&"charge", -4.0))
+	enemy.skidded.connect(_on_enemy_skidded)
 	_enemies.add_child(enemy)
 
 
@@ -138,6 +145,11 @@ func _on_projectile_added(node: Node) -> void:
 		Sfx.play(&"explosion", -3.0)
 		_camera.shake(4.0)
 		_arena.scorch(node.position, node.radius)
+		_arena.shatter(node.position, node.radius)
+		_burst(node.position, _arena.background.darkened(0.45), int(node.radius / 4.0), node.radius * 3.0)
+	elif node is Projectile:
+		node.hit_wall.connect(_arena.chip)
+		node.burned_out.connect(_arena.singe)
 
 
 func _on_enemy_died(enemy: Enemy) -> void:
@@ -181,6 +193,34 @@ func _on_picked_up(pickup: Pickup) -> void:
 			Sfx.play(&"shield")
 
 
+## Heavy ones that slide into the border crack the floor there.
+func _on_enemy_skidded(enemy: Enemy, from: Vector2) -> void:
+	_arena.skid(from, enemy.position, enemy.type.radius)
+	if enemy.type == _spawner.boss_type:
+		_arena.shatter(enemy.position, enemy.type.radius * 1.5)
+		_camera.shake(3.0)
+
+
+func _on_cleared(crowd: int) -> void:
+	if _state != State.PLAYING:
+		return
+	var bonus := crowd * CLEAR_POINTS * combo.multiplier()
+	score += bonus
+	_hud.show_score(score)
+	Sfx.play(&"clear")
+	var center := _arena.size / 2.0
+	var text := FloatText.new()
+	text.text = tr("ARENA CLEARED!") + "\n+%d" % bonus
+	text.at = center + Vector2(0, -16)
+	text.duration = 2.2
+	text.font_size = 18
+	_effects.add_child(text)
+	for i in 8:
+		_burst(center + Vector2.from_angle(TAU * i / 8.0) * 40.0, GOLD, 8)
+	_spawner.hold(CLEAR_RESPITE)
+	_pickup_spawner.drop_power(center)
+
+
 func _on_enemy_spat(shot: EnemyShot) -> void:
 	Sfx.play(&"spit", -7.0)
 	_projectiles.add_child(shot)
@@ -194,19 +234,21 @@ func _on_boss_warned(seconds: float) -> void:
 func _on_boss_died(boss: Enemy) -> void:
 	Sfx.play(&"explosion")
 	_camera.shake(6.0)
-	_burst(boss.position, Color("d8cd9c"), 40)
+	_burst(boss.position, GOLD, 40)
 	_arena.splat(boss.position, boss.type.radius)
+	_arena.shatter(boss.position, boss.type.radius * 3.0)
 	get_tree().call_group(EnemyShot.GROUP, &"queue_free")
 	_spawner.hold(BOSS_RESPITE)
 	_pickup_spawner.drop(Pickup.Kind.WEAPON, boss.position + Vector2(-14, 0))
 	_pickup_spawner.drop(Pickup.Kind.MEDKIT, boss.position + Vector2(14, 0))
 
 
-func _burst(at: Vector2, color: Color, amount: int) -> void:
+func _burst(at: Vector2, color: Color, amount: int, power := 60.0) -> void:
 	var burst := Burst.new()
 	burst.position = at
 	burst.color = color
 	burst.amount = amount
+	burst.power = power
 	_effects.add_child(burst)
 
 
@@ -227,6 +269,7 @@ func _on_player_died() -> void:
 	_spawner.set_physics_process(false)
 	combo.set_physics_process(false)
 	_pickup_spawner.set_physics_process(false)
+	_clear_watch.set_physics_process(false)
 	await get_tree().create_timer(DEATH_DELAY).timeout
 	_state = State.GAME_OVER
 	_hud.hide()

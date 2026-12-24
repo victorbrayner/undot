@@ -6,6 +6,8 @@ extends RigidBody2D
 signal died(enemy: Enemy)
 signal spat(shot: EnemyShot)
 signal charged
+## A charge ended, after sliding from there to where it is now.
+signal skidded(enemy: Enemy, from: Vector2)
 
 const GROUP := &"enemies"
 const SHOT_SCENE := preload("res://enemies/enemy_shot.tscn")
@@ -15,6 +17,8 @@ const REACH := 1.5
 ## Divided by the radius: small zombies turn quickly, giants lumber around.
 const TURNING := 40.0
 const FLASH_TIME := 0.06
+## Between hits from a shielded player.
+const RAM_GAP := 0.4
 const FROZEN_TINT := Color(0.62, 0.95, 1.35)
 const WINDUP_TINT := Color(1.6, 1.25, 1.1)
 const TELEGRAPH_COLOR := Color("b5573f88")
@@ -31,6 +35,8 @@ var _until_charge := 0.0
 var _windup := 0.0
 var _dash := 0.0
 var _dash_direction := Vector2.ZERO
+var _dash_from := Vector2.ZERO
+var _until_ram := 0.0
 
 @onready var _body: PixelDisc = $Body
 @onready var _collision: CollisionShape2D = $Collision
@@ -66,9 +72,12 @@ func freeze_for(seconds: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_until_ram -= delta
 	if _frozen > 0.0:
 		_frozen -= delta
 		linear_velocity = Vector2.ZERO
+		if target.is_shielded() and _is_touching():
+			_take_ram()
 		if _frozen <= 0.0:
 			_body.self_modulate = WINDUP_TINT if _windup > 0.0 else Color.WHITE
 		return
@@ -76,7 +85,10 @@ func _physics_process(delta: float) -> void:
 		_stop_charging()
 		linear_velocity = linear_velocity.move_toward(Vector2.ZERO, ACCELERATION * delta)
 		return
-	_bite()
+	if _is_touching():
+		_bite()
+		if health <= 0.0:
+			return
 	if type.spit_every > 0.0:
 		_update_spit(delta)
 	if type.charge_every > 0.0 and _update_charge(delta):
@@ -91,10 +103,21 @@ func _draw() -> void:
 		draw_dashed_line(_dash_direction * (type.radius + 3), _dash_direction * reach, TELEGRAPH_COLOR, 1.0, 4.0)
 
 
-func _bite() -> void:
+func _is_touching() -> bool:
 	var contact := type.radius + target.radius + REACH
-	if global_position.distance_squared_to(target.global_position) < contact * contact:
-		target.take_damage(type.damage)
+	return global_position.distance_squared_to(target.global_position) < contact * contact
+
+
+## Both get hurt.
+func _bite() -> void:
+	if target.take_damage(type.damage) or target.is_shielded():
+		_take_ram()
+
+
+func _take_ram() -> void:
+	if _until_ram <= 0.0 and target.is_alive():
+		_until_ram = RAM_GAP
+		take_damage(Player.RAM_DAMAGE, target.global_position.direction_to(global_position) * Player.RAM_KNOCKBACK)
 
 
 func _walk() -> Vector2:
@@ -129,6 +152,7 @@ func _update_charge(delta: float) -> bool:
 		linear_velocity = _dash_direction * type.charge_speed
 		var leaving := not _is_inside() and _dash_direction.dot(ScreenFit.arena_size / 2.0 - position) < 0.0
 		if _dash <= 0.0 or leaving:
+			skidded.emit(self, _dash_from)
 			_stop_charging()
 		return true
 	if _windup > 0.0:
@@ -136,6 +160,7 @@ func _update_charge(delta: float) -> bool:
 		linear_velocity = Vector2.ZERO
 		if _windup <= 0.0:
 			_dash = type.charge_time
+			_dash_from = position
 			_body.self_modulate = Color.WHITE
 			queue_redraw()
 			charged.emit()

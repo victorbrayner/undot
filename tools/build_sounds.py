@@ -54,6 +54,7 @@ SOUNDS = {
     "spit": synth(0.13, 210, 420, 0.4, decay=5, hold=4, volume=0.6),
     "charge": synth(0.3, 120, 300, 0.6, decay=3, hold=5, volume=0.8),
     "boss": synth(1.5, 90, 38, 0.45, decay=2, hold=16, volume=1.0),
+    "clear": notes(523, 659, 784, 1047, 784, 1047, each=0.09),
 }
 
 if __name__ == "__main__":

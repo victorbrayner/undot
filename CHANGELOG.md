@@ -5,6 +5,10 @@ O que muda para quem joga. Cada seção vira o texto da release de mesmo número
 ## 0.2.0
 
 - **Placar online:** escolha um apelido, veja os 10 melhores e, no fim da partida, a sua posição e quem é o próximo a bater. Cada versão de jogabilidade tem o seu placar.
+- **Arena limpa:** acabe com uma multidão de 15 ou mais zumbis, sem sobrar nenhum à vista, e ganhe pontos, um item e um respiro.
+- **Trombada:** esbarrar em um zumbi agora também fere ele. Com o escudo, só ele se machuca.
+- **Mais kits médicos** quando a sua vida está baixa.
+- **A arena sofre:** o chão racha com explosões e com o chefe, o fogo queima, as investidas deixam marcas e os tiros lascam a borda.
 - **Controle:** o A confirma e o B volta em todos os menus.
 - O número da versão aparece no canto dos menus.
 

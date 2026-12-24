@@ -164,3 +164,6 @@ msgstr "NINGUÉM AINDA. SEJA O PRIMEIRO!"
 
 msgid "NO CONNECTION"
 msgstr "SEM CONEXÃO"
+
+msgid "ARENA CLEARED!"
+msgstr "ARENA LIMPA!"
