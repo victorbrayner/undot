@@ -17,7 +17,7 @@ const SAFE_DISTANCE := 70.0
 @export var first_interval := 0.65
 @export var last_interval := 0.14
 ## Seconds until spawning reaches its fastest.
-@export var ramp_time := 210.0
+@export var ramp_time := 360.0
 @export var horde_every := 40.0
 
 var elapsed := 0.0
@@ -52,7 +52,7 @@ func interval() -> float:
 	return base * sqrt(Arena.BASE_AREA / (ScreenFit.arena_size.x * ScreenFit.arena_size.y))
 
 
-## Past the ramp, zombies keep getting tougher so no run lasts forever.
+## From halfway up the ramp, zombies keep getting tougher so no run lasts forever.
 func health_scale() -> float:
 	return 1.0 + maxf(elapsed - ramp_time * 0.5, 0.0) / ramp_time
 

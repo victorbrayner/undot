@@ -90,6 +90,19 @@ func _run() -> void:
 	player.take_damage(10.0)
 	player.take_damage(10.0)
 	_check(player.health == player.max_health - 10.0, "mercy time blocks back-to-back hits")
+	player.take_damage(25.0)
+	_check(player.health == player.max_health - 25.0, "a stronger hit still counts for the difference")
+
+	# A medkit waits until it is needed.
+	var pickups: Node = main.get_node("Pickups")
+	main.get_node("PickupSpawner").drop(null)
+	player.health = player.max_health
+	player.position = pickups.get_child(0).position
+	await _ticks(10)
+	_check(pickups.get_child_count() == 1, "a medkit is not wasted at full health")
+	player.health = 50.0
+	await _ticks(5)
+	_check(player.health > 50.0 and pickups.get_child_count() == 0, "a medkit heals a hurt player")
 
 	# Every weapon fires, runs dry and falls back to the pistol.
 	player.max_health = 1e9
@@ -103,7 +116,6 @@ func _run() -> void:
 		_check(player.gun.weapon == pistol, "%s runs out of ammo" % weapon.display_name)
 
 	# Walking over a pickup equips it.
-	var pickups: Node = main.get_node("Pickups")
 	for old in pickups.get_children():
 		old.free()
 	main.get_node("PickupSpawner").drop(main.get_node("PickupSpawner").weapons[0])
