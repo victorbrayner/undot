@@ -10,6 +10,9 @@ on:
 
 env:
   GODOT_VERSION: "4.8"
+  # Leaderboard of each site, see server/README.md. Without an address, the game leaves it off.
+  TEST_SERVER: https://undot-server-test.undot-server.workers.dev
+  STABLE_SERVER: ""
 
 jobs:
   build:
@@ -86,10 +89,13 @@ jobs:
               echo "$1 has no web build yet"
               return
             fi
+            server=$STABLE_SERVER
             if [ "$2" = test ]; then # Tells test builds apart on screen.
+              server=$TEST_SERVER
               commit=$(git -C "$src" rev-parse --short=7 HEAD)
               sed -i "s|^\(config/version=\".*\)\"|\1-dev $commit\"|" "$src/project.godot"
             fi
+            sed -i "s|^server=\"\"|server=\"$server\"|" "$src/project.godot"
             mkdir -p "$GITHUB_WORKSPACE/build/site/$2"
             godot --headless --path "$src" --import
             godot --headless --path "$src" --export-release Web \

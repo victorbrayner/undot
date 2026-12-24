@@ -7,8 +7,8 @@ The online leaderboard: a [Cloudflare Worker](https://developers.cloudflare.com/
 | Step | State |
 |---|---|
 | 1. API, database and tests | Done, runs locally |
-| 2. Cloudflare account, databases, secrets and first deploy | **Next.** Needs the owner to create the account and log in |
-| 3. Game: nickname, sending runs, standing on the game over screen | Done against the local server. Off until `online/server` has an address in `project.godot` |
+| 2. Cloudflare account, databases, secrets and first deploy | Test: live at https://undot-server-test.undot-server.workers.dev. Production: to do, once v0.2.0 is approved |
+| 3. Game: nickname, sending runs, standing on the game over screen | Done. The workflow writes the address of each site's server into its build |
 | 4. Game: leaderboard screen | Done |
 | 5. Release as v0.2.0 | To do |
 
@@ -80,9 +80,11 @@ To play against it, put that address in `online/server` in `project.godot`, with
    npx wrangler d1 migrations apply DB --env test --remote
    npx wrangler deploy --env test
    ```
-   `RUN_KEY` is a long random text, different in each environment. `LIMITS` has the format in `.dev.vars.example`, with values measured from real and simulated runs. **Never commit them.** Keep a copy in a password manager, since Cloudflare does not show them again.
+   `RUN_KEY` is a long random text, different in each environment. `LIMITS` has the format in `.dev.vars.example`, with values measured from real and simulated runs. Both can go in `.dev.vars.test` or `.dev.vars.production`, which git ignores, and be sent at once with `npx wrangler deploy --env test --secrets-file .dev.vars.test`. **Never commit them.** Keep a copy in a password manager, since Cloudflare does not show them again.
 
-4. In the game, set `online/server`. The test and stable sites need different addresses, so the workflow has to write the right one into each build, as it already does with the version.
+4. Put the address in `TEST_SERVER` or `STABLE_SERVER` in `.github/workflows/web.yml`, which writes it into the build.
+
+Deploys are manual for now: CI only tests. After changing the server, run the last command again, and the migrations one if there are new files.
 
 ## Operating
 
