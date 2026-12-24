@@ -52,7 +52,7 @@ func _next_weapon() -> WeaponType:
 
 
 func _drop_point() -> Vector2:
-	var area := Rect2(Vector2.ZERO, Arena.SIZE).grow(-EDGE)
+	var area := Rect2(Vector2.ZERO, ScreenFit.arena_size).grow(-EDGE)
 	var point := Vector2.ZERO
 	for attempt in 8:
 		point = area.position + Vector2(randf(), randf()) * area.size
