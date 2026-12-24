@@ -76,6 +76,8 @@ func _run() -> void:
 	_check(absf(angle_difference(facing, aimed)) < 0.5, "the player turns towards the aim")
 	_aim(Vector2.ZERO)
 	_check(main.score >= 10, "shooting a zombie scores")
+	for old in main.get_node("Pickups").get_children():
+		old.free()
 
 	# Without aiming, the player faces where it walks.
 	Input.action_press("move_down")
@@ -95,14 +97,58 @@ func _run() -> void:
 
 	# A medkit waits until it is needed.
 	var pickups: Node = main.get_node("Pickups")
-	main.get_node("PickupSpawner").drop(null)
+	var loot: Node = main.get_node("PickupSpawner")
+	var center: Vector2 = main.get_node("Arena").size / 2.0
 	player.health = player.max_health
-	player.position = pickups.get_child(0).position
+	loot.drop(Pickup.Kind.MEDKIT, center)
 	await _ticks(10)
 	_check(pickups.get_child_count() == 1, "a medkit is not wasted at full health")
 	player.health = 50.0
 	await _ticks(5)
 	_check(player.health > 50.0 and pickups.get_child_count() == 0, "a medkit heals a hurt player")
+
+	# Powers.
+	player._mercy = 0.0
+	loot.drop(Pickup.Kind.SHIELD, center)
+	await _ticks(10)
+	var health: float = player.health
+	player.take_damage(20.0)
+	_check(player.health == health, "a shield blocks damage")
+	player._shield = 0.0
+	spawner.spawn(spawner.types[0])
+	var frozen: Node2D = main.get_node("Enemies").get_child(-1)
+	await _ticks(30)
+	loot.drop(Pickup.Kind.FREEZE, center)
+	await _ticks(10)
+	var stopped := frozen.position
+	await _ticks(60)
+	_check(frozen.position.distance_to(stopped) < 0.5, "a freeze stops zombies")
+	frozen.position = center + Vector2(50, 0)
+	var kills_before: int = main.score
+	loot.drop(Pickup.Kind.BOMB, center)
+	await _ticks(10)
+	_check(not is_instance_valid(frozen) and main.score > kills_before, "a bomb kills zombies around")
+	_check(pickups.get_child_count() == 0, "bomb victims leave nothing behind")
+
+	# Kills in a row multiply the score; a hit costs a level and time wears it down.
+	var combo: Node = main.combo
+	combo._kills = 0.0
+	for i in 25:
+		combo.add_kill()
+	_check(combo.multiplier() == 3, "a combo raises the multiplier")
+	player._mercy = 0.0
+	player.take_damage(1.0)
+	_check(combo.multiplier() == 2, "a hit costs a level of the combo")
+	await _ticks(600)
+	_check(combo.multiplier() == 1, "the combo wears down")
+
+	# Kills eventually leave a weapon for an unarmed player.
+	for i in 200:
+		loot._since_drop = 99.0
+		loot.roll(center + Vector2(60, 0))
+		await _ticks(1)
+	var weapons_down := pickups.get_children().filter(func(p: Pickup) -> bool: return p.kind == Pickup.Kind.WEAPON)
+	_check(weapons_down.size() == 1, "kills leave one weapon at a time")
 
 	# Every weapon fires, runs dry and falls back to the pistol.
 	player.max_health = 1e9
@@ -118,9 +164,9 @@ func _run() -> void:
 	# Walking over a pickup equips it.
 	for old in pickups.get_children():
 		old.free()
-	main.get_node("PickupSpawner").drop(main.get_node("PickupSpawner").weapons[0])
-	player.position = pickups.get_child(0).position
-	await _ticks(5)
+	player.position = center
+	loot.drop(Pickup.Kind.WEAPON, center)
+	await _ticks(10)
 	_check(player.gun.weapon != pistol, "walking over a weapon equips it")
 
 	# Both rates run the game at the same speed. Uses the pistol, away from pickups.

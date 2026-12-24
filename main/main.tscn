@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://ui/menu.tscn" id="21"]
 [ext_resource type="Script" path="res://effects/shake_camera.gd" id="22"]
 [ext_resource type="PackedScene" path="res://ui/fps_counter.tscn" id="23"]
+[ext_resource type="Script" path="res://common/combo.gd" id="24"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -48,6 +49,9 @@ target = NodePath("../Player")
 script = ExtResource("11")
 weapons = Array[ExtResource("12")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")])
 target = NodePath("../Player")
+
+[node name="Combo" type="Node" parent="."]
+script = ExtResource("24")
 
 [node name="Camera" type="Camera2D" parent="."]
 anchor_mode = 0

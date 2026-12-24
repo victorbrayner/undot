@@ -89,3 +89,12 @@ msgstr "RIFLE"
 
 msgid "LAUNCHER"
 msgstr "LANÇADOR"
+
+msgid "BOMB!"
+msgstr "BOMBA!"
+
+msgid "FREEZE!"
+msgstr "GELO!"
+
+msgid "SHIELD!"
+msgstr "ESCUDO!"

@@ -12,10 +12,14 @@ const REACH := 1.5
 ## Divided by the radius: small zombies turn quickly, giants lumber around.
 const TURNING := 40.0
 const FLASH_TIME := 0.06
+const FROZEN_TINT := Color(0.62, 0.95, 1.35)
 
 var type: EnemyType
 var target: Player
 var health := 1.0
+var has_loot := true
+
+var _frozen := 0.0
 
 @onready var _body: PixelDisc = $Body
 @onready var _collision: CollisionShape2D = $Collision
@@ -41,7 +45,18 @@ func _ready() -> void:
 	_collision.shape = shape
 
 
+func freeze_for(seconds: float) -> void:
+	_frozen = seconds
+	_body.self_modulate = FROZEN_TINT
+
+
 func _physics_process(delta: float) -> void:
+	if _frozen > 0.0:
+		_frozen -= delta
+		linear_velocity = Vector2.ZERO
+		if _frozen <= 0.0:
+			_body.self_modulate = Color.WHITE
+		return
 	var walk := Vector2.ZERO
 	if target and target.is_alive():
 		walk = global_position.direction_to(target.global_position) * type.speed

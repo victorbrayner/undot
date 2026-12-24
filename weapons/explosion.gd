@@ -10,6 +10,10 @@ const COLORS: Array[Color] = [
 
 var radius := 30.0
 var damage := 8.0
+## Whether its victims may leave something behind.
+var loot := true
+## Drawn as a spreading shockwave. Big blasts would otherwise hide the arena.
+var is_wave := false
 
 var _age := 0.0
 
@@ -17,7 +21,9 @@ var _age := 0.0
 func _ready() -> void:
 	for enemy: Enemy in get_tree().get_nodes_in_group(Enemy.GROUP):
 		if position.distance_to(enemy.position) < radius + enemy.type.radius:
+			enemy.has_loot = loot
 			enemy.take_damage(damage, position.direction_to(enemy.position) * KNOCKBACK)
+			enemy.has_loot = true
 
 
 func _process(delta: float) -> void:
@@ -31,6 +37,9 @@ func _draw() -> void:
 	var progress := clampf(_age / DURATION, 0.0, 0.999)
 	var r := int(radius * minf(0.5 + progress, 1.0))
 	var hollow := int(r * maxf(progress - 0.35, 0.0) * 1.4)
+	if is_wave:
+		r = int(radius * sqrt(progress))
+		hollow = int(r * lerpf(0.75, 0.97, progress))
 	var color := COLORS[int(progress * COLORS.size())]
 	for y in range(-r, r + 1):
 		var half := int(sqrt(r * r - y * y))

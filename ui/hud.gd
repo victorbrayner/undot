@@ -17,6 +17,7 @@ var _player: Player
 @onready var _weapon: Label = %Weapon
 @onready var _time: Label = %Time
 @onready var _score: Label = %Score
+@onready var _combo: Control = %Combo
 
 
 func _ready() -> void:
@@ -54,6 +55,10 @@ func show_time(seconds: float) -> void:
 
 func show_score(score: int) -> void:
 	_score.text = str(score)
+
+
+func show_combo(multiplier: int, progress: float) -> void:
+	_combo.show_combo(multiplier, progress)
 
 
 static func format_time(seconds: float) -> String:

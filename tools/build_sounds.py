@@ -49,6 +49,8 @@ SOUNDS = {
     "death": synth(0.8, 300, 35, 0.5, decay=3.5, hold=7, volume=0.9),
     "pickup": notes(440, 660, 880),
     "horde": synth(1.1, 62, 48, 0.35, decay=1.5, hold=24, volume=0.7),
+    "freeze": notes(1760, 1480, 1175, 988, each=0.06),
+    "shield": notes(330, 392, 494, 659, each=0.08),
 }
 
 if __name__ == "__main__":

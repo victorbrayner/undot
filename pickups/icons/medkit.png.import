@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dosjfj3o8ur5s"
-path="res://.godot/imported/medkit.png-d444577d71b5839a4c1df51836b056f6.ctex"
+uid="uid://b1d00mspjdkh7"
+path="res://.godot/imported/medkit.png-ddb675499bcd9aebee245d680a386e45.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://pickups/medkit.png"
-dest_files=["res://.godot/imported/medkit.png-d444577d71b5839a4c1df51836b056f6.ctex"]
+source_file="res://pickups/icons/medkit.png"
+dest_files=["res://.godot/imported/medkit.png-ddb675499bcd9aebee245d680a386e45.ctex"]
 
 [params]
 
