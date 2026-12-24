@@ -2,6 +2,10 @@
 
 O que muda para quem joga. Cada seção vira o texto da release de mesmo número.
 
+## 0.2.1
+
+- **Arena limpa:** o aviso não fica mais embolado com os nomes dos itens, como "BOMBA!" e "ESCUDO!".
+
 ## 0.2.0
 
 - **Placar online:** escolha um apelido, veja os 10 melhores e, no fim da partida, a sua posição e quem é o próximo a bater. Cada versão de jogabilidade tem o seu placar.

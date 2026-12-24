@@ -216,6 +216,7 @@ func _on_cleared(crowd: int) -> void:
 	text.at = center + Vector2(0, -16)
 	text.duration = 2.2
 	text.font_size = 18
+	text.is_banner = true
 	_effects.add_child(text)
 	for i in 8:
 		_burst(center + Vector2.from_angle(TAU * i / 8.0) * 40.0, GOLD, 8)
