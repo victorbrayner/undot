@@ -18,8 +18,8 @@ const LAST_RETRY := 60.0
 ## Run tokens last 30 days on the server.
 const TOKEN_LIFETIME := 29 * 24 * 60 * 60.0
 
-var path := "user://online.cfg"
 var server: String = ProjectSettings.get_setting("online/server", "")
+var path := path_for(server)
 ## Scores only compare within the same gameplay version: "0.2" for 0.2.1.
 var season := ".".join(str(ProjectSettings.get_setting("application/config/version")).split(".").slice(0, 2))
 
@@ -65,6 +65,12 @@ func _ready() -> void:
 
 func is_enabled() -> bool:
 	return not server.is_empty()
+
+
+## The test and stable sites share the browser's storage, but players and run tokens of one
+## server mean nothing to the other.
+static func path_for(address: String) -> String:
+	return "user://online_%s.cfg" % address.md5_text().left(8)
 
 
 static func is_valid_name(text: String) -> bool:
