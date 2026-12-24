@@ -240,6 +240,56 @@ func _run() -> void:
 	_check(left[6.0] > left[1.0] * 1.5, "tougher zombies leave more")
 	_check(load("res://enemies/types/giant.tres").loot > load("res://enemies/types/common.tres").loot, "giants are generous")
 
+	# The weaker the player, the more medkits.
+	var medkits: Array[int] = []
+	for share: float in [0.9, 0.4, 0.1]:
+		player.health = player.max_health * share
+		var found := 0
+		for i in 300:
+			for old in pickups.get_children():
+				old.free()
+			loot._since_drop = 99.0
+			loot.roll(center + Vector2(60, 0))
+			await _ticks(1)
+			found += pickups.get_children().filter(func(p: Node) -> bool: return p.kind == kinds.MEDKIT).size()
+		medkits.append(found)
+	_check(medkits[0] < medkits[1] and medkits[1] < medkits[2], "the weaker the player, the more medkits %s" % [medkits])
+	player.health = player.max_health
+
+	# Bumping into a zombie hurts both. With a shield, only the zombie.
+	player.position = center
+	player._mercy = 0.0
+	var bumped: Node2D = await _place_enemy(main, "brute", center + Vector2(13, 0))
+	await _ticks(3)
+	_check(bumped.health < bumped.max_health and player.health < player.max_health, "bumping hurts both")
+	var after_bump: float = bumped.health
+	await _ticks(5)
+	_check(bumped.health == after_bump, "but not on every tick")
+	bumped.free()
+	player.raise_shield(5.0)
+	player.health = player.max_health
+	bumped = await _place_enemy(main, "common", center + Vector2(10, 0))
+	await _ticks(5)
+	_check(not is_instance_valid(bumped) and player.health == player.max_health, "a shield turns bumping into a weapon")
+	player._shield = 0.0
+
+	# Wiping out a crowd pays; a few zombies do not.
+	for size: int in [5, 20]:
+		for i in size:
+			await _place_enemy(main, "common", center + Vector2.from_angle(TAU * i / size) * 80.0)
+		await _ticks(2)
+		var crowd := main.get_node("Enemies").get_children().filter(func(e: Node) -> bool: return not e.is_queued_for_deletion())
+		for one: Node in crowd:
+			one.has_loot = false
+			one.take_damage(1e6)
+		var score_before: int = main.score
+		await _ticks(3)
+		_check((main.score > score_before) == (size == 20), "a crowd of %d %s" % [size, "pays" if size == 20 else "does not pay"])
+	_check(spawner._held > 0.0, "and gives a respite")
+	spawner._held = 0.0
+	for old in pickups.get_children():
+		old.free()
+
 	# Weapons also come with time, even with one from a kill on the ground.
 	for old in pickups.get_children():
 		old.free()
@@ -265,6 +315,7 @@ func _run() -> void:
 	_check(spitter.position.distance_to(center) > 50.0, "spitters keep their distance")
 	spitter.free()
 	var charger: Node2D = await _place_enemy(main, "charger", center + Vector2(85, 0))
+	charger.health = 1e6 # Or it would die from bumping into the player.
 	var fastest := 0.0
 	var stood_still := false
 	for i in 300:

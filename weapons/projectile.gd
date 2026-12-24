@@ -3,6 +3,10 @@ extends Area2D
 ## Flies in a straight line until it runs out of time, hits a wall
 ## or goes through as many zombies as its weapon allows.
 
+signal hit_wall(at: Vector2)
+## A flame died out over the floor.
+signal burned_out(at: Vector2)
+
 const ENEMY_SHOTS_LAYER := 5
 
 var weapon: WeaponType
@@ -35,6 +39,8 @@ func _physics_process(delta: float) -> void:
 	position += direction * weapon.speed * delta
 	_age += delta
 	if _age >= weapon.lifetime:
+		if weapon.is_flame:
+			burned_out.emit(position)
 		_finish()
 	elif weapon.colors.size() > 1:
 		queue_redraw()
@@ -58,6 +64,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	var enemy := body as Enemy
 	if enemy == null:
+		hit_wall.emit(position)
 		_finish()
 		return
 	enemy.take_damage(weapon.damage, direction * weapon.knockback)

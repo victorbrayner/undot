@@ -10,6 +10,10 @@ signal picked_up(pickup: Pickup)
 
 const MOVE_DEADZONE := 0.15
 const AIM_DEADZONE := 0.25
+## Zombies get hurt by bumping into the player. Without a shield it is a trade: only the one
+## whose hit got through pays. With a shield, everyone touched does.
+const RAM_DAMAGE := 3.0
+const RAM_KNOCKBACK := 90.0
 const SHIELD_COLOR := Color("a9cfd6")
 ## The shield blinks when about to end.
 const SHIELD_WARNING := 2.0
@@ -41,14 +45,15 @@ func is_alive() -> bool:
 	return health > 0.0
 
 
-func take_damage(amount: float) -> void:
+## Returns whether the hit got through.
+func take_damage(amount: float) -> bool:
 	if not is_alive() or _shield > 0.0:
-		return
+		return false
 	if _mercy == 0.0:
 		_mercy = mercy_time
 		_mercy_hit = 0.0
 	if amount <= _mercy_hit:
-		return
+		return false
 	health = maxf(health - (amount - _mercy_hit), 0.0)
 	_mercy_hit = amount
 	health_changed.emit(health, max_health)
@@ -57,6 +62,11 @@ func take_damage(amount: float) -> void:
 		hide()
 		set_physics_process(false)
 		died.emit()
+	return true
+
+
+func is_shielded() -> bool:
+	return _shield > 0.0
 
 
 func heal(amount: float) -> void:
