@@ -66,6 +66,42 @@ func _run() -> void:
 		if not font.has_char(letter.unicode_at(0)):
 			_check(false, "the font can draw %s in the version" % letter)
 
+	# The leaderboard stays out of the way without a server. With one, it asks for a name.
+	var online: Node = root.get_node("Online")
+	online.path = "user://smoke_online.cfg"
+	online.server = ""
+	var menu: Node = main.get_node("Menu")
+	menu._refresh()
+	_check(not menu._name.visible, "no name is asked without a server")
+	online.server = "http://127.0.0.1:9"
+	online._working = true # Keeps it from calling anyone.
+	menu.open("PAUSED", func() -> String: return "", "RESUME")
+	_check(menu._name.visible, "the menus show the name")
+	menu._ask_name()
+	await _ticks(2)
+	await _press("ui_accept")
+	await _press("ui_right")
+	await _press("ui_accept")
+	var reached := {}
+	for step in ["ui_right", "ui_right", "ui_right", "ui_down", "ui_down", "ui_down", "ui_left"]:
+		await _press(step)
+		reached[root.gui_get_focus_owner().text] = true
+	_check(reached.keys() == ["E", "R", "T", "G", "V", "DELETE", "SPACE"], "keys follow the gamepad")
+	_check(menu._name_entry._ok.disabled, "names have at least three letters")
+	var typed := InputEventKey.new()
+	typed.unicode = "e".unicode_at(0)
+	typed.pressed = true
+	Input.parse_input_event(typed)
+	await _ticks(2)
+	await _press("ui_accept")
+	_check(online.player_name == "QWE", "names can be written with a gamepad and a keyboard")
+	_check(menu.get_node("Column").visible and not menu._name_entry.visible, "then the menu is back")
+	menu.hide()
+	online.server = ""
+	online._working = false
+	online.player_name = ""
+	DirAccess.remove_absolute(online.path)
+
 	# Zombies walk in and reach an idle player.
 	spawner.spawn(spawner.types[0])
 	var enemy: Node2D = main.get_node("Enemies").get_child(0)

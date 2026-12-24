@@ -55,6 +55,23 @@ jobs:
             -s res://tests/smoke.gd | tee /tmp/smoke.log
           grep -qx OK /tmp/smoke.log
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Test the game against the leaderboard server
+        run: |
+          cd server
+          npm ci
+          cp .dev.vars.example .dev.vars
+          (npm run dev -- --port 8787 > /tmp/server.log 2>&1 &)
+          timeout 60 sh -c 'until curl -s http://127.0.0.1:8787 > /dev/null; do sleep 1; done'
+          cd ..
+          timeout 90 godot --headless -s res://tests/online.gd -- http://127.0.0.1:8787 | tee /tmp/online.log
+          grep -qx OK /tmp/online.log || { cat /tmp/server.log; exit 1; }
+
       - name: Check the version has release notes
         run: |
           version=$(sed -n 's|^config/version="\(.*\)"|\1|p' project.godot)

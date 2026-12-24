@@ -8,7 +8,7 @@ The online leaderboard: a [Cloudflare Worker](https://developers.cloudflare.com/
 |---|---|
 | 1. API, database and tests | Done, runs locally |
 | 2. Cloudflare account, databases, secrets and first deploy | **Next.** Needs the owner to create the account and log in |
-| 3. Game: nickname, sending runs, standing on the game over screen | To do |
+| 3. Game: nickname, sending runs, standing on the game over screen | Done against the local server. Off until `online/server` has an address in `project.godot` |
 | 4. Game: leaderboard screen | To do |
 | 5. Release as v0.2.0 | To do |
 
@@ -28,7 +28,7 @@ The online leaderboard: a [Cloudflare Worker](https://developers.cloudflare.com/
 
 **Cheating cannot be prevented**, since the game runs on the player's machine and its code is public. The server refuses the obvious: every run needs a signed token at least as old as the run, a token counts once, results must be plausible and sends are rate limited. Refusals never say which check failed. The rest is handled by hiding players by hand.
 
-**Playing offline:** the game keeps one unused run token at hand. It lasts 30 days, so the best run made offline can still be sent later.
+**Playing offline:** the game keeps one unused run token at hand, for 29 of its 30 days, and retries until the best run made offline gets through. If a token only arrives during or after a run, the game waits until it is older than the run.
 
 **Privacy:** only the nickname, a random id and the runs are stored. Addresses are used for rate limiting and never saved. `DELETE /v1/players/me` erases everything about a player.
 
@@ -59,6 +59,14 @@ npm run check
 npm test
 ```
 
+With the server running, check the game against it from the repository root:
+
+```
+godot --headless --path . -s res://tests/online.gd -- http://127.0.0.1:8787
+```
+
+To play against it, put that address in `online/server` in `project.godot`, without committing it. Use `127.0.0.1`: on Windows, Godot may not reach `localhost`.
+
 ## First deploy
 
 1. `npx wrangler login`
@@ -71,6 +79,8 @@ npm test
    npx wrangler deploy --env test
    ```
    `RUN_KEY` is a long random text, different in each environment. `LIMITS` has the format in `.dev.vars.example`, with values measured from real and simulated runs. **Never commit them.** Keep a copy in a password manager, since Cloudflare does not show them again.
+
+4. In the game, set `online/server`. The test and stable sites need different addresses, so the workflow has to write the right one into each build, as it already does with the version.
 
 ## Operating
 
