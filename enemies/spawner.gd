@@ -28,6 +28,8 @@ var _until_horde := 40.0
 
 func _ready() -> void:
 	_until_horde = horde_every
+	for type in types:
+		PixelDisc.prepare(type.radius, type.color, type.shade)
 
 
 func _physics_process(delta: float) -> void:

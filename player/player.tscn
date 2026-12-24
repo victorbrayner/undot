@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://common/pixel_disc.gd" id="2"]
 [ext_resource type="Script" path="res://weapons/gun.gd" id="3"]
 [ext_resource type="Resource" path="res://weapons/types/pistol.tres" id="4"]
-[ext_resource type="Script" path="res://player/turning_marks.gd" id="5"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 6.0
@@ -20,10 +19,6 @@ script = ExtResource("2")
 radius = 6
 color = Color(0.52549, 0.705882, 0.760784, 1)
 shade = Color(0.352941, 0.513726, 0.564706, 1)
-speckled = false
-
-[node name="Marks" type="Node2D" parent="Body"]
-script = ExtResource("5")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")

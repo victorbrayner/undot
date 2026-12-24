@@ -46,11 +46,18 @@ func _run() -> void:
 	# Shooting kills and scores.
 	_aim(player.position.direction_to(enemy.position))
 	await _ticks(120)
-	var facing: float = player.get_node("Body/Marks")._angle
+	var facing: float = player.get_node("Body")._angle
 	var aimed: float = player.position.direction_to(enemy.position).angle() if is_instance_valid(enemy) else facing
 	_check(absf(angle_difference(facing, aimed)) < 0.5, "the player turns towards the aim")
 	_aim(Vector2.ZERO)
 	_check(main.score >= 10, "shooting a zombie scores")
+
+	# Without aiming, the player faces where it walks.
+	Input.action_press("move_down")
+	await _ticks(30)
+	Input.action_release("move_down")
+	_check(absf(angle_difference(player.get_node("Body")._angle, PI / 2.0)) < 0.2, "the player turns towards the walk")
+	player.position = main.get_node("Arena").size / 2.0
 
 	# Being touched hurts, with a pause between hits.
 	player.take_damage(10.0)
