@@ -46,6 +46,9 @@ func _run() -> void:
 	# Shooting kills and scores.
 	_aim(player.position.direction_to(enemy.position))
 	await _ticks(120)
+	var facing: float = player.get_node("Body/Marks")._angle
+	var aimed: float = player.position.direction_to(enemy.position).angle() if is_instance_valid(enemy) else facing
+	_check(absf(angle_difference(facing, aimed)) < 0.5, "the player turns towards the aim")
 	_aim(Vector2.ZERO)
 	_check(main.score >= 10, "shooting a zombie scores")
 
