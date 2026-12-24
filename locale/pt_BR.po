@@ -170,3 +170,6 @@ msgstr "ARENA LIMPA!"
 
 msgid "WIPEOUT!"
 msgstr "EXTERMÍNIO!"
+
+msgid "HORDE!"
+msgstr "HORDA!"

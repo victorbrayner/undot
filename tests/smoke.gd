@@ -293,15 +293,16 @@ func _run() -> void:
 	# A wipeout kills everyone, the boss included, but is no feat.
 	for i in 20:
 		await _place_enemy(main, "brute", center + Vector2.from_angle(TAU * i / 20) * 80.0)
-	await _place_enemy(main, "boss", center + Vector2(0, -70))
+	var survivor: Node2D = await _place_enemy(main, "boss", center + Vector2(0, -70))
 	await _ticks(2)
 	var points: int = main.score
 	loot.drop(kinds.WIPEOUT, center)
 	await _ticks(90)
-	_check(main.get_node("Enemies").get_child_count() == 0 and main.score > points, "a wipeout kills every zombie")
-	# The dead boss leaves a weapon and a medkit; the bonus would add a power.
-	_check(pickups.get_children().all(func(p: Node) -> bool: return p.kind in [kinds.WEAPON, kinds.MEDKIT]),
-			"and does not count as clearing the arena")
+	_check(main.get_node("Enemies").get_child_count() == 1 and main.score > points, "a wipeout kills every zombie")
+	_check(is_instance_valid(survivor) and absf(survivor.health / survivor.max_health - 0.5) < 0.1, "but only halves the boss")
+	survivor.free()
+	await _ticks(3)
+	_check(pickups.get_child_count() == 0, "and does not count as clearing the arena")
 	_check(main.get_node("ClearWatch").is_physics_processing(), "which can still be done later")
 	spawner._held = 0.0
 	for old in pickups.get_children():
@@ -344,6 +345,22 @@ func _run() -> void:
 		stood_still = stood_still or charger._windup > 0.0
 	_check(stood_still and fastest > 150.0, "chargers warn, then dash")
 	charger.free()
+
+	# Hordes are announced before coming.
+	for old in enemies.get_children():
+		old.free()
+	spawner._until_horde = spawner.HORDE_WARNING + 0.1
+	spawner._until_boss = 99.0
+	spawner._until_spawn = 99.0
+	spawner._held = 0.0
+	spawner.set_physics_process(true)
+	await _ticks(20)
+	_check(main.get_node("Hud").horde_alert._left > 0.0 and enemies.get_child_count() == 0, "hordes are announced")
+	await _ticks(150)
+	_check(enemies.get_child_count() >= spawner.horde_size, "then they come")
+	spawner.set_physics_process(false)
+	for old in enemies.get_children():
+		old.free()
 
 	# The boss is announced, comes on time, holds hordes back and leaves supplies.
 	get_nodes_in_group("enemy_shots").map(func(shot: Node) -> void: shot.free())

@@ -4,6 +4,8 @@ extends CanvasLayer
 ##
 ## Everything sits on three rows of 7 px, the height of a capital, starting at y = 11, 22
 ## and 33. Labels start 1 px above their row, since glyphs have an empty line on top.
+## Bars start 1 px to the left of the text: their dark outline blends into the floor, and
+## what the eye lines up is the color inside.
 
 signal pause_pressed
 
@@ -22,6 +24,7 @@ var _player: Player
 @onready var _score: Label = %Score
 @onready var _combo: Control = %Combo
 @onready var boss_bar: Control = %BossBar
+@onready var horde_alert: Label = %HordeAlert
 
 
 func _ready() -> void:

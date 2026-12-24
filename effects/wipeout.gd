@@ -1,6 +1,7 @@
 class_name Wipeout
 extends Node2D
 ## A ring that sweeps the whole arena from where it starts, killing every zombie it reaches.
+## Bosses only lose half of the health they have left.
 
 signal finished
 
@@ -8,8 +9,11 @@ const SPEED := 620.0
 const COLOR := Color("e6dfc0")
 const WIDTH := 5.0
 
+var boss_type: EnemyType
+
 var _radius := 0.0
 var _reach := 0.0
+var _halved: Array[Enemy] = []
 
 
 func _ready() -> void:
@@ -24,7 +28,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_radius += SPEED * delta
 	for enemy: Enemy in get_tree().get_nodes_in_group(Enemy.GROUP):
-		if position.distance_to(enemy.position) < _radius:
+		if position.distance_to(enemy.position) >= _radius:
+			continue
+		if enemy.type == boss_type:
+			if enemy not in _halved:
+				_halved.append(enemy)
+				enemy.take_damage(enemy.health / 2.0)
+		else:
 			# As with the bomb, its victims score but leave nothing behind.
 			enemy.has_loot = false
 			enemy.take_damage(enemy.health)

@@ -52,7 +52,7 @@ func _ready() -> void:
 	_spawner.spawned.connect(_on_enemy_spawned)
 	_spawner.boss_warned.connect(_on_boss_warned)
 	_spawner.boss_spawned.connect(_hud.boss_bar.track)
-	_spawner.horde_started.connect(Sfx.play.bind(&"horde"))
+	_spawner.horde_warned.connect(_on_horde_warned)
 	_pickup_spawner.spawned.connect(_pickups.add_child)
 	_clear_watch.cleared.connect(_on_cleared)
 	if OS.has_feature("web"):
@@ -223,13 +223,14 @@ func _on_cleared(crowd: int) -> void:
 	_pickup_spawner.drop_power(center)
 
 
-## Every zombie dies, the boss included. Too easy to count as clearing the arena.
+## Every zombie dies, and the boss loses half of what it has left. Too easy to count as clearing the arena.
 func _wipe_out() -> void:
 	Sfx.play(&"wipeout")
 	_camera.shake(4.0)
 	_clear_watch.set_physics_process(false)
 	var ring := Wipeout.new()
 	ring.position = _player.position
+	ring.boss_type = _spawner.boss_type
 	ring.finished.connect(func() -> void:
 		_clear_watch.forget()
 		_clear_watch.set_physics_process(_state == State.PLAYING))
@@ -239,6 +240,11 @@ func _wipe_out() -> void:
 func _on_enemy_spat(shot: EnemyShot) -> void:
 	Sfx.play(&"spit", -7.0)
 	_projectiles.add_child(shot)
+
+
+func _on_horde_warned(seconds: float) -> void:
+	Sfx.play(&"horde")
+	_hud.horde_alert.warn(seconds)
 
 
 func _on_boss_warned(seconds: float) -> void:
