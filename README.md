@@ -35,6 +35,7 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | `locale/` | Translations. English is the source, Portuguese is `pt_BR.po` |
 | `tools/` | Python scripts that generate the icons, font and sounds |
 | `tests/` | Headless smoke test |
+| `server/` | Online leaderboard, see its [README](server/README.md). The game does not use it yet |
 
 ```
 godot --headless --import

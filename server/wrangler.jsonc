@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The top level is only for local development. Deploys always name an environment:
+  // "test" serves the site built from develop, "production" the one from main.
+  "name": "undot-server-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // SEASONS: gameplay versions that still take scores. Older ones stay readable.
+  "vars": { "SEASONS": "0.2" },
+  "secrets": { "required": ["RUN_KEY", "LIMITS"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "undot-local", "database_id": "local" }],
+  "ratelimits": [
+    { "name": "WRITES", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    { "name": "SIGNUPS", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
+
+  // Environments inherit none of the bindings above, so they repeat them.
+  // database_id is missing until the databases exist, see README.md.
+  "env": {
+    "test": {
+      "name": "undot-server-test",
+      "vars": { "SEASONS": "0.2" },
+      "secrets": { "required": ["RUN_KEY", "LIMITS"] },
+      "d1_databases": [{ "binding": "DB", "database_name": "undot-test" }],
+      "ratelimits": [
+        { "name": "WRITES", "namespace_id": "1011", "simple": { "limit": 30, "period": 60 } },
+        { "name": "SIGNUPS", "namespace_id": "1012", "simple": { "limit": 5, "period": 60 } }
+      ]
+    },
+    "production": {
+      "name": "undot-server",
+      "vars": { "SEASONS": "0.2" },
+      "secrets": { "required": ["RUN_KEY", "LIMITS"] },
+      "d1_databases": [{ "binding": "DB", "database_name": "undot" }],
+      "ratelimits": [
+        { "name": "WRITES", "namespace_id": "1021", "simple": { "limit": 30, "period": 60 } },
+        { "name": "SIGNUPS", "namespace_id": "1022", "simple": { "limit": 5, "period": 60 } }
+      ]
+    }
+  }
+}
