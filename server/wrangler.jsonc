@@ -23,7 +23,7 @@
       "name": "undot-server-test",
       "vars": { "SEASONS": "0.2" },
       "secrets": { "required": ["RUN_KEY", "LIMITS"] },
-      "d1_databases": [{ "binding": "DB", "database_name": "undot-test" }],
+      "d1_databases": [{ "binding": "DB", "database_name": "undot-test", "database_id": "8cc77aa4-e97b-4127-a276-80202f1bd3fa" }],
       "ratelimits": [
         { "name": "WRITES", "namespace_id": "1011", "simple": { "limit": 30, "period": 60 } },
         { "name": "SIGNUPS", "namespace_id": "1012", "simple": { "limit": 5, "period": 60 } }
