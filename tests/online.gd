@@ -42,7 +42,7 @@ func _run() -> void:
 
 	_online.open_board()
 	await _settle()
-	_check(_online.board.top.any(func(row: Dictionary) -> bool: return row.name == rival), "the board shows it")
+	_check(_online.board.me.name == rival, "the board shows it")
 	_online.close_board()
 
 	# Another device, to have someone to beat.
