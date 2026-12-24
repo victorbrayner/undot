@@ -7,11 +7,27 @@ extends CanvasLayer
 
 const STICK_THRESHOLD := 0.3
 
+const ACTIONS: Array[StringName] = [
+	&"move_left", &"move_right", &"move_up", &"move_down",
+	&"aim_left", &"aim_right", &"aim_up", &"aim_down",
+]
+
+## Turned off while a menu is open, so its buttons get the touches.
+var enabled := true:
+	set(value):
+		if enabled and not value and visible:
+			for action in ACTIONS:
+				Input.action_release(action)
+		enabled = value
+		_update_visibility()
+
 var _fingers := {}
+var _in_use := false
 
 
 func _ready() -> void:
-	visible = DisplayServer.is_touchscreen_available()
+	_in_use = DisplayServer.is_touchscreen_available()
+	_update_visibility()
 
 
 func _input(event: InputEvent) -> void:
@@ -19,16 +35,22 @@ func _input(event: InputEvent) -> void:
 	if touch:
 		if touch.pressed:
 			_fingers[touch.index] = true
-			visible = true
+			_in_use = true
+			_update_visibility()
 		else:
 			_fingers.erase(touch.index)
 	elif _fingers.is_empty():
 		if _is_other_device(event):
-			visible = false
+			_in_use = false
+			_update_visibility()
 	elif event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
 		# VirtualJoystick follows mouse motion even while a finger is holding it, so on
 		# touch laptops the cursor would hijack the stick. Drop real mouse events then.
 		get_viewport().set_input_as_handled()
+
+
+func _update_visibility() -> void:
+	visible = enabled and _in_use
 
 
 func _is_other_device(event: InputEvent) -> bool:

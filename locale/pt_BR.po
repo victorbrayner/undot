@@ -1,0 +1,91 @@
+# Brazilian Portuguese. English is the source language: its texts are the keys.
+# The font only has capitals. Accented letters available: À Á Â Ã Ç É Ê Í Ó Ô Õ Ú
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "LEFT THUMB MOVES"
+msgstr "POLEGAR ESQUERDO MOVE"
+
+msgid "RIGHT THUMB SHOOTS"
+msgstr "POLEGAR DIREITO ATIRA"
+
+msgid "WASD MOVES, MOUSE SHOOTS"
+msgstr "WASD MOVE, MOUSE ATIRA"
+
+msgid "OR USE BOTH GAMEPAD STICKS"
+msgstr "OU OS DOIS ANALÓGICOS"
+
+msgid "BEST %d"
+msgstr "RECORDE %d"
+
+msgid "NEW BEST!"
+msgstr "NOVO RECORDE!"
+
+msgid "SCORE %d"
+msgstr "PONTOS %d"
+
+msgid "TIME %s"
+msgstr "TEMPO %s"
+
+msgid "PLAY"
+msgstr "JOGAR"
+
+msgid "RESUME"
+msgstr "CONTINUAR"
+
+msgid "PLAY AGAIN"
+msgstr "JOGAR DE NOVO"
+
+msgid "PAUSED"
+msgstr "PAUSADO"
+
+msgid "GAME OVER"
+msgstr "FIM DE JOGO"
+
+msgid "LANGUAGE"
+msgstr "IDIOMA"
+
+msgid "REFRESH RATE"
+msgstr "ATUALIZAÇÃO"
+
+msgid "FULL SCREEN"
+msgstr "TELA CHEIA"
+
+msgid "ON"
+msgstr "SIM"
+
+msgid "OFF"
+msgstr "NÃO"
+
+msgid "HOW?"
+msgstr "COMO?"
+
+msgid "IN SAFARI, TAP SHARE,"
+msgstr "NO SAFARI: COMPARTILHAR,"
+
+msgid "THEN ADD TO HOME SCREEN."
+msgstr "ADICIONAR À TELA DE INÍCIO."
+
+msgid "OPEN UNDOT FROM THERE."
+msgstr "ABRA O UNDOT POR LÁ."
+
+msgid "PISTOL"
+msgstr "PISTOLA"
+
+msgid "SMG"
+msgstr "SUBMETRALHADORA"
+
+msgid "SHOTGUN"
+msgstr "ESCOPETA"
+
+msgid "FLAMETHROWER"
+msgstr "LANÇA-CHAMAS"
+
+msgid "RIFLE"
+msgstr "RIFLE"
+
+msgid "LAUNCHER"
+msgstr "LANÇADOR"

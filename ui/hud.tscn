@@ -27,18 +27,18 @@ script = ExtResource("3")
 [node name="Weapon" type="Label" parent="Arena"]
 unique_name_in_owner = true
 offset_left = 10.0
-offset_top = 21.0
+offset_top = 25.0
 offset_right = 130.0
-offset_bottom = 30.0
+offset_bottom = 34.0
 
 [node name="Time" type="Label" parent="Arena"]
 unique_name_in_owner = true
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -40.0
-offset_top = 8.0
+offset_top = 12.0
 offset_right = 40.0
-offset_bottom = 17.0
+offset_bottom = 21.0
 text = "0:00"
 horizontal_alignment = 1
 
@@ -47,9 +47,9 @@ unique_name_in_owner = true
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -80.0
-offset_top = 8.0
+offset_top = 12.0
 offset_right = -23.0
-offset_bottom = 17.0
+offset_bottom = 21.0
 text = "0"
 horizontal_alignment = 2
 
