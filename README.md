@@ -34,8 +34,8 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | `arena/`, `effects/`, `audio/`, `ui/`, `common/` | Floor, feedback, sound, interface and shared helpers |
 | `locale/` | Translations. English is the source, Portuguese is `pt_BR.po` |
 | `tools/` | Python scripts that generate the icons, font and sounds |
-| `tests/` | Headless smoke test |
-| `server/` | Online leaderboard, see its [README](server/README.md). The game does not use it yet |
+| `tests/` | Headless tests: the game, and its side of the leaderboard |
+| `server/` | Online leaderboard, see its [README](server/README.md) |
 
 ```
 godot --headless --import

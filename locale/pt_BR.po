@@ -101,3 +101,51 @@ msgstr "ESCUDO!"
 
 msgid "BOSS INCOMING!"
 msgstr "CHEFE CHEGANDO!"
+
+msgid "NAME"
+msgstr "APELIDO"
+
+msgid "CHOOSE"
+msgstr "ESCOLHER"
+
+msgid "YOUR NAME ON THE BOARD"
+msgstr "SEU APELIDO NO PLACAR"
+
+msgid "SPACE"
+msgstr "ESPAÇO"
+
+msgid "DELETE"
+msgstr "APAGAR"
+
+msgid "BACK"
+msgstr "VOLTAR"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "CHOOSE A NAME"
+msgstr "ESCOLHA UM APELIDO"
+
+msgid "TO GET ON THE BOARD"
+msgstr "PARA ENTRAR NO PLACAR"
+
+msgid "ASKING THE BOARD..."
+msgstr "CONSULTANDO O PLACAR..."
+
+msgid "OFFLINE. IT WILL BE SENT LATER."
+msgstr "SEM CONEXÃO. ENVIO DEPOIS."
+
+msgid "THE BOARD REFUSED THIS SCORE"
+msgstr "O PLACAR RECUSOU ESTES PONTOS"
+
+msgid "YOU LEAD THE BOARD!"
+msgstr "VOCÊ LIDERA O PLACAR!"
+
+msgid "BOARD POSITION: %d"
+msgstr "POSIÇÃO NO PLACAR: %d"
+
+msgid "%d SHORT OF %s"
+msgstr "FALTAM %d PARA %s"
+
+msgid "TIED WITH %s"
+msgstr "EMPATE COM %s"

@@ -16,6 +16,10 @@ static var _seen_title := false
 var score := 0
 
 var _state := State.TITLE
+var _kills := 0
+## What the player is holding: "touch", "gamepad" or "mouse", as the leaderboard calls them.
+var _input_kind := "mouse"
+var _shots_by_input := {}
 
 @onready var combo: Combo = $Combo
 @onready var _player: Player = $Player
@@ -65,6 +69,15 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _state == State.PLAYING:
 		_hud.show_time(_spawner.elapsed)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_input_kind = "touch"
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.4:
+		_input_kind = "gamepad"
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_input_kind = "mouse"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -117,6 +130,7 @@ func _on_enemy_spawned(enemy: Enemy) -> void:
 func _on_shot(weapon: WeaponType) -> void:
 	Sfx.play(weapon.sound, -9.0)
 	_camera.shake(weapon.shake)
+	_shots_by_input[_input_kind] = _shots_by_input.get(_input_kind, 0) + 1
 
 
 func _on_projectile_added(node: Node) -> void:
@@ -133,6 +147,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	if _state != State.PLAYING:
 		return
 	combo.add_kill()
+	_kills += 1
 	score += enemy.type.score * combo.multiplier()
 	_hud.show_score(score)
 	if enemy.type == _spawner.boss_type:
@@ -216,21 +231,50 @@ func _on_player_died() -> void:
 	_state = State.GAME_OVER
 	_hud.hide()
 	var is_record := HighScore.submit(score)
+	Online.finish_run(score, int(_spawner.elapsed), _kills, _main_input())
 	var time := Hud.format_time(_spawner.elapsed)
 	_open_menu("GAME OVER", func() -> String:
 		var record := tr("NEW BEST!") if is_record else _best_line()
-		return "\n".join([tr("SCORE %d") % score, tr("TIME %s") % time, record]), "PLAY AGAIN")
+		return "\n".join([tr("SCORE %d") % score, tr("TIME %s") % time, record] + _board_lines()), "PLAY AGAIN", true)
 
 
-func _open_menu(title: String, body: Callable, action: String) -> void:
+func _open_menu(title: String, body: Callable, action: String, is_short := false) -> void:
 	_touch_controls.enabled = false
-	_menu.open(title, body, action)
+	_menu.open(title, body, action, is_short)
 
 
 ## Installed web versions run from a cache. Reload into the new one, but never mid-run.
 func _on_web_update() -> void:
 	if _state == State.TITLE:
 		JavaScriptBridge.pwa_update()
+
+
+## Where the last run leaves the player on the online board.
+func _board_lines() -> Array[String]:
+	if not Online.is_enabled():
+		return []
+	if Online.player_name.is_empty():
+		return [tr("CHOOSE A NAME"), tr("TO GET ON THE BOARD")]
+	match Online.status:
+		Online.Status.SENDING when Online.standing.is_empty(): return [tr("ASKING THE BOARD...")]
+		Online.Status.OFFLINE: return [tr("OFFLINE. IT WILL BE SENT LATER.")]
+		Online.Status.REJECTED: return [tr("THE BOARD REFUSED THIS SCORE")]
+	var me: Variant = Online.standing.get("me")
+	var above: Variant = Online.standing.get("above")
+	if me == null:
+		return []
+	if above == null:
+		return [tr("YOU LEAD THE BOARD!")]
+	var gap := int(above.score) - score
+	return [tr("BOARD POSITION: %d") % me.rank,
+		tr("%d SHORT OF %s") % [gap, above.name] if gap > 0 else tr("TIED WITH %s") % above.name]
+
+
+## The one that fired the most, not whatever was touched last.
+func _main_input() -> String:
+	var kinds := _shots_by_input.keys()
+	kinds.sort_custom(func(a: String, b: String) -> bool: return _shots_by_input[a] > _shots_by_input[b])
+	return kinds[0] if not kinds.is_empty() else _input_kind
 
 
 func _best_line() -> String:

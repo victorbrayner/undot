@@ -2,8 +2,9 @@
 
 O que muda para quem joga. Cada seção vira o texto da release de mesmo número.
 
-## 0.1.1
+## 0.2.0
 
+- **Placar online:** escolha um apelido e, no fim da partida, veja a sua posição e quem é o próximo a bater. Cada versão de jogabilidade tem o seu placar.
 - O número da versão aparece no canto dos menus.
 
 ## 0.1.0
