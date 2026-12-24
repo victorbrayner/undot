@@ -36,6 +36,11 @@ func _process(delta: float) -> void:
 	_arena.modulate.a = move_toward(_arena.modulate.a, FADED if covering else 1.0, 5.0 * delta)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _player:
+		_show_gun(_player.gun)
+
+
 func track(player: Player) -> void:
 	_player = player
 	player.health_changed.connect(_health_bar.set_health)
@@ -56,6 +61,6 @@ static func format_time(seconds: float) -> String:
 
 
 func _show_gun(gun: Gun) -> void:
-	_weapon.text = gun.weapon.display_name
+	_weapon.text = tr(gun.weapon.display_name)
 	if gun.weapon.ammo > 0:
 		_weapon.text += " %d" % gun.ammo

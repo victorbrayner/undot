@@ -9,6 +9,8 @@ const GROUP := &"enemies"
 ## How fast it returns to walking speed after a knockback, in px/s².
 const ACCELERATION := 260.0
 const REACH := 1.5
+## Divided by the radius: small zombies turn quickly, giants lumber around.
+const TURNING := 40.0
 const FLASH_TIME := 0.06
 
 var type: EnemyType
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_body.radius = type.radius
 	_body.color = type.color
 	_body.shade = type.shade
+	_body.turn_speed = TURNING / type.radius
+	_body.snap_to(target.global_position - global_position)
 	var shape := CircleShape2D.new()
 	shape.radius = type.radius
 	_collision.shape = shape
@@ -44,6 +48,7 @@ func _physics_process(delta: float) -> void:
 		var contact := type.radius + target.radius + REACH
 		if global_position.distance_squared_to(target.global_position) < contact * contact:
 			target.take_damage(type.damage)
+	_body.face(walk)
 	linear_velocity = linear_velocity.move_toward(walk, ACCELERATION * delta)
 
 

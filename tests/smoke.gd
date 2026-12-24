@@ -10,9 +10,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	# The checks below count ticks, so ignore any rate saved on this machine.
+	# Autoloads load the saved preferences on their first frame. Wait for that, then replace
+	# them: the checks below must not depend on this machine.
+	await process_frame
 	var settings: Node = root.get_node("Settings")
+	settings.path = "user://smoke_settings.cfg"
 	settings.tick_rate = 60
+	settings.language = "en"
 	var scene: PackedScene = load("res://main/main.tscn")
 	if scene == null:
 		print("FAILED: main scene does not load")
@@ -22,18 +26,39 @@ func _run() -> void:
 	root.add_child(main)
 	var player: Node2D = main.get_node("Player")
 	var spawner: Node = main.get_node("Spawner")
+	# Random zombies would make the checks below depend on luck.
+	spawner.set_physics_process(false)
 	await _ticks(5)
 
 	# The title holds the game until something is pressed.
 	_check(paused, "the title screen pauses the game")
 	await _ticks(60)
-	await _press("confirm")
-	_check(not paused, "confirming starts the run")
+	await _press("ui_down")
+	await _press("ui_accept")
+	_check(settings.language == "pt_BR", "options work with a gamepad or keyboard")
+	settings.language = "en"
+	DirAccess.remove_absolute(settings.path)
+	await _press("ui_up")
+	await _press("ui_accept")
+	_check(not paused, "the main button starts the run")
 	await _press("pause")
 	_check(paused, "the pause button pauses")
 	await _ticks(60)
-	await _press("confirm")
-	_check(not paused, "confirming resumes")
+	await _press("ui_accept")
+	_check(not paused, "the main button resumes")
+
+	# Every text exists in Portuguese, using only letters the font can draw.
+	var font: Font = load("res://ui/font.png")
+	settings.language = "pt_BR"
+	_check(tr("PAUSED") == "PAUSADO", "texts change with the language")
+	var portuguese: Translation = load("res://locale/pt_BR.po")
+	for message in portuguese.get_translated_message_list():
+		for letter in message.replace("%d", "").replace("%s", ""):
+			if not font.has_char(letter.unicode_at(0)):
+				_check(false, "the font can draw %s in %s" % [letter, message])
+	for weapon: Resource in main.get_node("PickupSpawner").weapons:
+		_check(not portuguese.get_message(weapon.display_name).is_empty(), "%s is translated" % weapon.display_name)
+	settings.language = "en"
 
 	# Zombies walk in and reach an idle player.
 	spawner.spawn(spawner.types[0])
@@ -46,13 +71,22 @@ func _run() -> void:
 	# Shooting kills and scores.
 	_aim(player.position.direction_to(enemy.position))
 	await _ticks(120)
-	var facing: float = player.get_node("Body/Marks")._angle
+	var facing: float = player.get_node("Body")._angle
 	var aimed: float = player.position.direction_to(enemy.position).angle() if is_instance_valid(enemy) else facing
 	_check(absf(angle_difference(facing, aimed)) < 0.5, "the player turns towards the aim")
 	_aim(Vector2.ZERO)
 	_check(main.score >= 10, "shooting a zombie scores")
 
+	# Without aiming, the player faces where it walks.
+	Input.action_press("move_down")
+	await _ticks(30)
+	Input.action_release("move_down")
+	_check(absf(angle_difference(player.get_node("Body")._angle, PI / 2.0)) < 0.2, "the player turns towards the walk")
+	player.position = main.get_node("Arena").size / 2.0
+
 	# Being touched hurts, with a pause between hits.
+	player.health = player.max_health
+	player._mercy = 0.0
 	player.take_damage(10.0)
 	player.take_damage(10.0)
 	_check(player.health == player.max_health - 10.0, "mercy time blocks back-to-back hits")

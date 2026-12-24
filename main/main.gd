@@ -21,6 +21,7 @@ var _state := State.TITLE
 @onready var _arena: Arena = $Arena
 @onready var _effects: Node2D = $Effects
 @onready var _camera: ShakeCamera = $Camera
+@onready var _touch_controls: CanvasLayer = $TouchControls
 @onready var _hud: Hud = $Hud
 @onready var _menu: Menu = $Menu
 
@@ -49,7 +50,7 @@ func _ready() -> void:
 		_seen_title = true
 		_hud.hide()
 		get_tree().paused = true
-		_menu.open("UNDOT", "%s\n%s" % [_how_to_play(), _best_line()], "PRESS TO START")
+		_open_menu("UNDOT", func() -> String: return _how_to_play() + "\n" + _best_line(), "PLAY")
 
 
 func _process(_delta: float) -> void:
@@ -69,6 +70,7 @@ func _notification(what: int) -> void:
 
 func _play() -> void:
 	_state = State.PLAYING
+	_touch_controls.enabled = true
 	_hud.show()
 	get_tree().paused = false
 
@@ -78,7 +80,7 @@ func _pause() -> void:
 		return
 	_state = State.PAUSED
 	get_tree().paused = true
-	_menu.open("PAUSED", "", "PRESS TO RESUME")
+	_open_menu("PAUSED", func() -> String: return "", "RESUME")
 
 
 func _on_screen_changed() -> void:
@@ -149,9 +151,16 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(DEATH_DELAY).timeout
 	_state = State.GAME_OVER
 	_hud.hide()
-	var record := "NEW BEST!" if HighScore.submit(score) else _best_line()
+	var is_record := HighScore.submit(score)
 	var time := Hud.format_time(_spawner.elapsed)
-	_menu.open("GAME OVER", "SCORE %d\nTIME %s\n%s" % [score, time, record], "PRESS TO PLAY AGAIN")
+	_open_menu("GAME OVER", func() -> String:
+		var record := tr("NEW BEST!") if is_record else _best_line()
+		return "\n".join([tr("SCORE %d") % score, tr("TIME %s") % time, record]), "PLAY AGAIN")
+
+
+func _open_menu(title: String, body: Callable, action: String) -> void:
+	_touch_controls.enabled = false
+	_menu.open(title, body, action)
 
 
 ## Installed web versions run from a cache. Reload into the new one, but never mid-run.
@@ -161,10 +170,10 @@ func _on_web_update() -> void:
 
 
 func _best_line() -> String:
-	return "BEST %d" % HighScore.best()
+	return tr("BEST %d") % HighScore.best()
 
 
 func _how_to_play() -> String:
 	if DisplayServer.is_touchscreen_available():
-		return "LEFT THUMB MOVES\nRIGHT THUMB SHOOTS"
-	return "WASD MOVES, MOUSE SHOOTS\nOR USE BOTH GAMEPAD STICKS"
+		return tr("LEFT THUMB MOVES") + "\n" + tr("RIGHT THUMB SHOOTS")
+	return tr("WASD MOVES, MOUSE SHOOTS") + "\n" + tr("OR USE BOTH GAMEPAD STICKS")
