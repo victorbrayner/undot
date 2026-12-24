@@ -20,6 +20,8 @@ const NAMES := { Kind.BOMB: "BOMB!", Kind.FREEZE: "FREEZE!", Kind.SHIELD: "SHIEL
 var kind := Kind.WEAPON
 ## Only for the weapon kind.
 var weapon: WeaponType
+## Came with time, not from a kill.
+var timed := false
 
 var _time_left := LIFETIME
 

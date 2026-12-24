@@ -28,6 +28,7 @@ func _run() -> void:
 	var spawner: Node = main.get_node("Spawner")
 	# Random zombies would make the checks below depend on luck.
 	spawner.set_physics_process(false)
+	main.get_node("PickupSpawner").set_physics_process(false)
 	await _ticks(5)
 
 	# The title holds the game until something is pressed.
@@ -151,6 +152,30 @@ func _run() -> void:
 		await _ticks(1)
 	var weapons_down := pickups.get_children().filter(func(p: Node) -> bool: return p.kind == kinds.WEAPON)
 	_check(weapons_down.size() == 1, "kills leave one weapon at a time")
+
+	# Tougher zombies leave more.
+	var left := { 1.0: 0, 6.0: 0 }
+	for generosity: float in left:
+		for i in 200:
+			for old in pickups.get_children():
+				old.free()
+			loot._since_drop = 99.0
+			loot.roll(center + Vector2(60, 0), generosity)
+			await _ticks(1)
+			left[generosity] += pickups.get_child_count()
+	_check(left[6.0] > left[1.0] * 1.5, "tougher zombies leave more")
+	_check(load("res://enemies/types/giant.tres").loot > load("res://enemies/types/common.tres").loot, "giants are generous")
+
+	# Weapons also come with time, even with one from a kill on the ground.
+	for old in pickups.get_children():
+		old.free()
+	loot.drop(kinds.WEAPON, center + Vector2(60, 0))
+	loot._until_weapon = 0.05
+	loot.set_physics_process(true)
+	await _ticks(10)
+	loot.set_physics_process(false)
+	_check(pickups.get_child_count() == 2 and pickups.get_child(1).timed, "weapons come with time")
+	_check(pickups.get_child(1).position.distance_to(player.position) > 40.0, "they land away from the player")
 
 	# Spitters keep away and shoot; chargers stop, then dash.
 	var enemies: Node = main.get_node("Enemies")

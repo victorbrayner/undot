@@ -138,7 +138,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	if enemy.type == _spawner.boss_type:
 		_on_boss_died(enemy)
 	elif enemy.has_loot:
-		_pickup_spawner.roll(enemy.position)
+		_pickup_spawner.roll(enemy.position, enemy.type.loot)
 
 
 func _on_picked_up(pickup: Pickup) -> void:
@@ -211,6 +211,7 @@ func _on_player_died() -> void:
 	_burst(_player.position, Color("86b4c2"), 24)
 	_spawner.set_physics_process(false)
 	combo.set_physics_process(false)
+	_pickup_spawner.set_physics_process(false)
 	await get_tree().create_timer(DEATH_DELAY).timeout
 	_state = State.GAME_OVER
 	_hud.hide()

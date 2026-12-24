@@ -14,6 +14,8 @@ extends Resource
 @export var score := 10
 ## Heavier zombies shove lighter ones aside and resist knockback.
 @export var mass := 1.0
+## How generous it is when killed: multiplies the chance of leaving something.
+@export var loot := 1.0
 
 @export_group("Spawning")
 ## Seconds into the run before this kind can appear.

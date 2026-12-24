@@ -12,6 +12,7 @@ speed = 28.0
 damage = 8.0
 score = 25
 mass = 1.0
+loot = 2.0
 unlock_time = 70.0
 weight = 3.0
 max_alive = 5
