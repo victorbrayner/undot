@@ -2,10 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
-[ext_resource type="Script" path="res://ui/menu_options.gd" id="3"]
-
-[sub_resource type="StyleBoxEmpty" id="inset"]
-content_margin_top = 6.0
+[ext_resource type="Script" path="res://ui/option_row.gd" id="3"]
 
 [node name="Menu" type="CanvasLayer"]
 process_mode = 3
@@ -16,94 +13,79 @@ script = ExtResource("1")
 [node name="Dim" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
 color = Color(0.055, 0.065, 0.07, 0.72)
 
-[node name="Lines" type="Control" parent="."]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -90.0
-offset_right = 160.0
-offset_bottom = 90.0
+[node name="Column" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 theme = ExtResource("2")
+theme_override_constants/separation = 7
+alignment = 1
 
-[node name="Title" type="Label" parent="Lines"]
+[node name="Title" type="Label" parent="Column"]
 unique_name_in_owner = true
-offset_top = 36.0
-offset_right = 320.0
-offset_bottom = 63.0
 theme_override_font_sizes/font_size = 27
 horizontal_alignment = 1
 
-[node name="Body" type="Label" parent="Lines"]
+[node name="Body" type="Label" parent="Column"]
 unique_name_in_owner = true
-offset_top = 78.0
-offset_right = 320.0
-offset_bottom = 124.0
-theme_override_constants/line_spacing = 4
+auto_translate_mode = 2
+theme_override_constants/line_spacing = 3
 horizontal_alignment = 1
 
-[node name="Prompt" type="Label" parent="Lines"]
+[node name="MainButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-offset_top = 136.0
-offset_right = 320.0
-offset_bottom = 145.0
-theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
-horizontal_alignment = 1
+custom_minimum_size = Vector2(164, 24)
+size_flags_horizontal = 4
+theme_type_variation = &"Primary"
 
-[node name="Options" type="Control" parent="Lines"]
-unique_name_in_owner = true
-offset_left = 60.0
-offset_top = 145.0
-offset_right = 260.0
-offset_bottom = 177.0
+[node name="Options" type="VBoxContainer" parent="Column"]
+size_flags_horizontal = 4
 mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Language" type="Button" parent="Column/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(164, 18)
+text = "LANGUAGE"
+alignment = 0
 script = ExtResource("3")
 
-[node name="Rates" type="Control" parent="Lines/Options"]
-unique_name_in_owner = true
-offset_right = 100.0
-offset_bottom = 32.0
-mouse_filter = 2
+[node name="Value" type="Label" parent="Column/Options/Language"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="Rate60" type="Label" parent="Lines/Options/Rates"]
+[node name="Rate" type="Button" parent="Column/Options"]
 unique_name_in_owner = true
-offset_left = 6.0
-offset_top = 6.0
-offset_right = 42.0
-offset_bottom = 15.0
-text = "60 HZ"
-horizontal_alignment = 1
+custom_minimum_size = Vector2(164, 18)
+text = "REFRESH RATE"
+alignment = 0
+script = ExtResource("3")
 
-[node name="Rate120" type="Label" parent="Lines/Options/Rates"]
-unique_name_in_owner = true
-offset_left = 48.0
-offset_top = 6.0
-offset_right = 90.0
-offset_bottom = 15.0
-text = "120 HZ"
-horizontal_alignment = 1
+[node name="Value" type="Label" parent="Column/Options/Rate"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="Fullscreen" type="Label" parent="Lines/Options"]
+[node name="Fullscreen" type="Button" parent="Column/Options"]
 unique_name_in_owner = true
-offset_left = 104.0
-offset_top = 0.0
-offset_right = 200.0
-offset_bottom = 32.0
-theme_override_styles/normal = SubResource("inset")
+custom_minimum_size = Vector2(164, 18)
 text = "FULL SCREEN"
-horizontal_alignment = 1
+alignment = 0
+script = ExtResource("3")
 
-[node name="Hint" type="Label" parent="Lines/Options"]
-unique_name_in_owner = true
-offset_left = -40.0
-offset_top = 17.0
-offset_right = 240.0
-offset_bottom = 26.0
-theme_override_colors/font_color = Color(0.42, 0.416, 0.392, 1)
-text = "H OR Y: RATE   F: FULL SCREEN"
-horizontal_alignment = 1
+[node name="Value" type="Label" parent="Column/Options/Fullscreen"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(0.525, 0.706, 0.761, 1)
+horizontal_alignment = 2
+vertical_alignment = 1

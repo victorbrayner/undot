@@ -89,6 +89,15 @@ FONT = {
     "!": "04 04 04 04 04 00 04", "?": "0E 11 01 06 04 00 04", "-": "00 00 00 0E 00 00 00",
     "+": "00 04 04 1F 04 04 00", "/": "01 01 02 04 08 10 10", "'": "04 04 00 00 00 00 00",
 }
+# Accented capitals fill the whole 9-row cell: two rows of accent, then a shorter letter.
+ACCENTED = {
+    "À": "08 04 0E 11 11 1F 11 11 00", "Á": "02 04 0E 11 11 1F 11 11 00",
+    "Â": "04 0A 0E 11 11 1F 11 11 00", "Ã": "0D 12 0E 11 11 1F 11 11 00",
+    "Ç": "00 0E 11 10 10 10 11 0E 04", "É": "02 04 1F 10 1E 10 10 1F 00",
+    "Ê": "04 0A 1F 10 1E 10 10 1F 00", "Í": "06 00 0E 04 04 04 04 0E 00",
+    "Ó": "02 04 0E 11 11 11 11 0E 00", "Ô": "04 0A 0E 11 11 11 11 0E 00",
+    "Õ": "0D 12 0E 11 11 11 11 0E 00", "Ú": "02 04 11 11 11 11 11 0E 00",
+}
 FONT_FIRST, FONT_LAST, FONT_COLUMNS = 32, 95, 16
 
 
@@ -117,15 +126,21 @@ def render(art: str) -> list[list[bytes]]:
 
 
 def render_font() -> list[list[bytes]]:
-    """Lays the glyphs out in ASCII order, in 6x9 cells."""
-    rows = (FONT_LAST - FONT_FIRST + 1) // FONT_COLUMNS
+    """Lays the glyphs out in ASCII order, then the accented ones, in 6x9 cells.
+
+    ui/font.png.import maps the cells back to characters.
+    """
+    ascii_rows = (FONT_LAST - FONT_FIRST + 1) // FONT_COLUMNS
+    rows = ascii_rows + 1
     pixels = [[rgba("ffffff", 0)] * (FONT_COLUMNS * 6) for _ in range(rows * 9)]
-    for char, art in FONT.items():
-        row, column = divmod(ord(char) - FONT_FIRST, FONT_COLUMNS)
+    cells = [(ord(char) - FONT_FIRST, 1, art) for char, art in FONT.items()]
+    cells += [(ascii_rows * FONT_COLUMNS + i, 0, art) for i, art in enumerate(ACCENTED.values())]
+    for cell, top, art in cells:
+        row, column = divmod(cell, FONT_COLUMNS)
         for y, bits in enumerate(art.split()):
             for x in range(5):
                 if int(bits, 16) >> (4 - x) & 1:
-                    pixels[row * 9 + y + 1][column * 6 + x] = rgba("ffffff")
+                    pixels[row * 9 + top + y][column * 6 + x] = rgba("ffffff")
     return pixels
 
 

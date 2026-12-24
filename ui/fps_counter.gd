@@ -1,7 +1,7 @@
 extends Label
 ## Frames actually drawn in the last second.
 
-const OFFSET := Vector2(10, 0)
+const OFFSET := Vector2(10, 4)
 
 
 func _ready() -> void:

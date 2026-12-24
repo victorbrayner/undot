@@ -22,8 +22,8 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | Move | Left joystick | Left stick or D-pad | `WASD` |
 | Aim and fire | Right joystick | Right stick | Hold left mouse button |
 | Pause | Button in the corner | Start | `Esc` or `P` |
-| Switch 60/120 Hz (in menus) | Tap the rate | Y | `H` |
-| Full screen | Tap the option (in menus) | | `F` |
+| Menus | Tap | D-pad or left stick, A | Mouse, or arrows and `Enter` |
+| Full screen | In the menus | In the menus | `F` |
 
 ## Development
 
@@ -32,6 +32,7 @@ Open the project with [Godot 4.8](https://godotengine.org/download) and press F5
 | `main/` | One run, from the title screen to game over |
 | `player/`, `enemies/`, `weapons/`, `pickups/` | Gameplay. Zombie and weapon kinds are `.tres` files in the `types/` folders |
 | `arena/`, `effects/`, `audio/`, `ui/`, `common/` | Floor, feedback, sound, interface and shared helpers |
+| `locale/` | Translations. English is the source, Portuguese is `pt_BR.po` |
 | `tools/` | Python scripts that generate the icons, font and sounds |
 | `tests/` | Headless smoke test |
 

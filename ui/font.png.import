@@ -12,14 +12,14 @@ dest_files=["res://.godot/imported/font.png-07f4c7aa64866c78699604c6ebbf1874.fon
 
 [params]
 
-character_ranges=PackedStringArray("32-95")
+character_ranges=PackedStringArray("32-95", "192-195", "199-199", "201-202", "205-205", "211-213", "218-218")
 kerning_pairs=PackedStringArray()
 columns=16
-rows=4
+rows=5
 image_margin=Rect2i(0, 0, 0, 0)
 character_margin=Rect2i(0, 0, 0, 0)
-ascent=8
-descent=1
+ascent=4
+descent=5
 fallbacks=[]
 compress=true
 scaling_mode=1
